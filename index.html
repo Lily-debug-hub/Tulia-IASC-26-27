@@ -971,16 +971,7 @@
         localStorage.setItem("tuliaTasks", JSON.stringify(tasks));
     }
 
-    // Only seed when nothing is saved yet
-    function seedTasks() {
-        if (localStorage.getItem("tuliaTasks") === null) {
-            saveTasks([
-                { text: "French — revise vocabulary", done: false },
-                { text: "Maths — practice problems", done: false },
-                { text: "Science — read notes", done: false }
-            ]);
-        }
-    }
+ 
 
     function renderTasks() {
         const tasks = getTasks();
