@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title> gardenbutton</title>
+    </head>
+<body>
+    <div class="top">
+        <button onclick="goBack()">Go Back</button>
+        <h1>Your Garden</h1>
+        <h2>One lesson = One plant</h2>
+        <p id="gardenStats" class="garden-stats">0 of 28 plants collected</p>
+    </div>
+    <hr>
+ <div class="bottom">
+    <div id="gardenGrid" class="garden-grid"></div>
+    <p id="emptyMsg">Your first plant will appear here!</p>
+    <button class="start-btn" onclick="startsessions()">Start a session!</button>
+</div>
+
+
+
+        <script src="plants.js"></script>
+    <script>
+
+        
+        function goBack() {
+
+
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = "index.html"; // Fallback page
+            }
+        }
+
+          function startsessions() {
+            // Change "lessons.html" to whatever your lesson page is named
+            window.location.href = "sessions.html"; 
+        }
+
+        function renderGarden() {
+    const grid = document.getElementById('gardenGrid');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const owned = getPlants();
+    const ownedNames = owned.map(function (p) { return p.name; });
+
+    // build the full list of every plant in the game
+    const allPlants = [];
+    Object.keys(PLANT_TIERS).forEach(function (tier) {
+        PLANT_TIERS[tier].forEach(function (plant) {
+            allPlants.push({ name: plant.name, emoji: plant.emoji, tier: tier });
+        });
+    });
+
+    grid.innerHTML = '';
+    grid.style.display = 'grid';
+    emptyMsg.style.display = 'none';
+
+    allPlants.forEach(function (plant) {
+        const found = ownedNames.indexOf(plant.name) !== -1;
+        const card = document.createElement('div');
+        card.className = 'plant-card ' + plant.tier + (found ? '' : ' locked');
+        card.innerHTML =
+            '<div class="plant-emoji">' + (found ? plant.emoji : '❔') + '</div>' +
+            '<div class="plant-name">' + (found ? plant.name : '???') + '</div>' +
+            '<div class="plant-tier">' + plant.tier + '</div>';
+        grid.appendChild(card);
+    });
+
+    document.getElementById('gardenStats').textContent =
+        owned.length + ' of ' + allPlants.length + ' plants collected';
+}
+
+        function renderGarden() {
+    const grid = document.getElementById('gardenGrid');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const plants = getPlants();
+
+    if (plants.length === 0) {
+        emptyMsg.style.display = 'block';
+        grid.style.display = 'none';
+        return;
+    }
+
+    emptyMsg.style.display = 'none';
+    grid.style.display = 'grid';
+    grid.innerHTML = '';
+
+    plants.forEach(function (plant) {
+        const card = document.createElement('div');
+        card.className = 'plant-card ' + plant.tier;
+        card.innerHTML =
+            '<div class="plant-emoji">' + plant.emoji + '</div>' +
+            '<div class="plant-name">' + plant.name + '</div>' +
+            '<div class="plant-tier">' + plant.tier + '</div>';
+        grid.appendChild(card);
+    });
+}
+
+renderGarden();
+
+    </script>
+</body>
+<style>
+    .plant-card.locked {
+    background-color: #f2f2f2;
+    border-color: #e0e0e0;
+    opacity: 0.55;
+}
+
+.plant-card.locked .plant-emoji { filter: grayscale(1); }
+
+.garden-stats{
+      font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 15px;
+    margin-top: 0;
+    color: #070707;
+    margin-top: 0 auto;
+    margin-bottom: 30px;
+    text-align: center;
+}
+.garden-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+    max-width: 800px;
+    margin: 0 auto 30px;
+}
+
+.plant-card {
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 20px 12px;
+    text-align: center;
+    border: 2px solid #e8d5b7;
+}
+
+.plant-emoji { font-size: 40px; line-height: 1; margin-bottom: 8px; }
+
+.plant-name {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 15px;
+    color: #2b1a08;
+    margin-bottom: 4px;
+}
+
+.plant-tier {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #8a7a63;
+}
+
+.plant-card.common    { border-color: #c5e3a7; }
+.plant-card.uncommon  { border-color: #9fd0e8; }
+.plant-card.rare      { border-color: #d9a7e3; }
+.plant-card.legendary { border-color: #f5c542; background-color: #fffbe8; }
+
+
+
+      body {
+    margin: 0;
+}
+.top {
+    background-color: #c5e3a7;
+    padding: 40px 20px 10px;
+}
+    h1{
+       font-family: Georgia, 'Times New Roman', Times, serif;
+        font-size: 64px;
+        margin-top: 2px;
+        color: #2b1a08;
+        text-align: center;
+        margin-bottom: 5px;
+    }
+
+h2 {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 15px;
+    margin-top: 0;
+    color: #070707;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+hr {
+    border: none;
+    height: 5px;
+    background-color: #ffffff;
+    width: 100%;
+    margin-top: 5px;
+    margin: 0;
+}
+
+.bottom{
+background-color: #ffebca;
+min-height: 100vh;
+padding: 40px 20px;
+}
+
+.bottom p{
+    text-align: center;
+    color: #000000;
+    margin-top: 20px;
+   font-family: Georgia, 'Times New Roman', Times, serif;
+}
+
+button {
+       border-radius: 10px;
+    padding: 10px 18px;
+    background: #39804a;
+    color: #eaf3e5;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    cursor: pointer;
+    border-radius: 10px;
+        transition: background 0.2s ease;
+}
+
+.start-btn {
+  display: block;
+  margin: 20px auto;
+  background-color: #c5e3a7;
+  border: 2px solid #c5e3a7;
+}
+
+    button:hover {
+      opacity: 0.85;
+    }
+    
+
+   
+
+</style>

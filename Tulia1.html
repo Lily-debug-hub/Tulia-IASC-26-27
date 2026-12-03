@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tulia V1</title>
+
+    <style>
+        body {
+            background-color: #c5e3a7;
+        }
+
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+
+        .Start-studying {
+            position: relative;
+            border: 2px solid #64a470;
+            border-radius: 25px;
+            text-align: left;
+            padding-left: 20px;
+            width: 700px;
+            height: 150px;
+            background: white;
+            margin: 0 auto 25px;
+        }
+
+        .Todays-Task,
+        .Calendar {
+            border: 2px solid #64a470;
+        }
+
+        .top-buttons {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1004;
+        }
+
+        .top-button {
+            background-color: white;
+            color: #39804a;
+            border: 1px solid #dce6d5;
+            border-radius: 10px;
+            width: 45px;
+            height: 45px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .top-button:hover { background: #eaf3e5; }
+
+        h1 {
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 75px;
+            margin-top: 10px;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 15px;
+            text-align: center;
+            margin: 0 0 30px;
+        }
+
+        .Start-studying h2 {
+            font-size: 30px;
+            text-align: left;
+            margin: 0;
+        }
+
+        .Start-studying .subtitle {
+            font-size: 15px;
+            margin-top: 5px;
+            color: #090808;
+        }
+
+        .Start-studying hr {
+            border: none;
+            border-top: 1px solid #e0e6dd;
+            margin: 25px 0 15px;
+        }
+
+        .Start-studying button {
+            background: #39764b;
+            color: white;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 25px;
+            width: 250px;
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+        }
+
+        .Tulia-AI {
+            box-sizing: border-box;
+            width: 700px;
+            margin: 0 auto 25px;
+            padding: 25px;
+            background-color: white;
+            border: 2px solid #67ba78;
+            border-radius: 25px;
+        }
+
+        .AI-card-header {
+            display: flex;
+            gap: 15px;
+        }
+
+        .AI-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: #eaf3e5;
+            color: #39764b;
+            font-size: 25px;
+        }
+
+        .AI-card-header h2 {
+            text-align: left;
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .AI-card-header p {
+            font-size: 14px;
+            color: #7b8577;
+            margin: 5px 0 0;
+        }
+
+        .Tulia-AI > p {
+            color: #344334;
+            margin: 20px 0;
+        }
+
+        .AI-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .AI-features span {
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #f1f6ed;
+        }
+
+        .Tulia-AI > button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 13px;
+            border: none;
+            border-radius: 13px;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+            background: #39764b;
+        }
+
+        .Tulia-AI > button:hover { background: #315b35; }
+
+        .Calendar {
+            box-sizing: border-box;
+            width: 700px;
+            min-height: 350px;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            margin: 0 auto 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .calendar-header h2 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .calendar-header button {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 8px;
+            background: #eaf3e5;
+            color: #315b35;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .calendar-header button:hover { background: #d8e9d0; }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .weekday {
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .calendar-day {
+            text-align: center;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .calendar-day.today {
+            background: #39764b;
+            color: white;
+            font-weight: bold;
+        }
+
+        .calendar-day:hover {
+            background-color: #c2f4b2;
+            cursor: pointer;
+        }
+
+        .calendar-day.today:hover {
+            background: #315b35;
+        }
+
+        .Todays-Task {
+            box-sizing: border-box;
+            border-radius: 25px;
+            width: 700px;
+            min-height: 300px;
+            background: white;
+            padding: 25px;
+            margin: 0 auto 20px;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-header h2 {
+            font-size: 30px;
+            text-align: left;
+            margin: 0;
+        }
+
+        .task-header p {
+            color: #7b8577;
+            font-size: 14px;
+            margin: 6px 0 0;
+        }
+
+        .task-icon { font-size: 30px; }
+
+        .Todays-Task hr {
+            border: none;
+            border-top: 1px solid #e8ece5;
+            margin: 20px 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-header h3 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .progress-header span {
+            color: rgb(73, 154, 89);
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9eee6;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: rgb(73, 154, 89);
+            border-radius: 10px;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .task-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+        }
+
+        .task-row input {
+            width: 18px;
+            height: 18px;
+            accent-color: rgb(73, 154, 89);
+            cursor: pointer;
+        }
+
+        .menuButton {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: white;
+            color: #39804a;
+            border: 1px solid #dce6d5;
+            border-radius: 10px;
+            padding: 8px 13px;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .add-task-button {
+            background: #39804a;
+            color: #eaf3e5;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 14px;
+            height: 35px;
+            cursor: pointer;
+            width: 100%;
+            display: block;
+            margin: 20px 0 0;
+            transition: background 0.2s ease;
+        }
+
+        .add-task-button:hover { background: #315b35; }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            box-sizing: border-box;
+            padding: 20px 25px;
+            background: white;
+            z-index: 1003;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .sidebar.open { transform: translateX(0); }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 30px;
+            color: #315b35;
+            margin: 0;
+        }
+
+        .close-button {
+            background: #edf4e9;
+            color: #315b35;
+            border: none;
+            border-radius: 8px;
+            font-size: 25px;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+        }
+
+        .sidebar hr {
+            border: none;
+            border-top: 1px solid #e0e9da;
+            margin: 20px 0;
+        }
+
+        .sidebar h2:not(.sidebar-header h2) {
+            font-size: 14px;
+            text-align: left;
+            color: #7b8577;
+            margin: 15px 0 10px;
+        }
+
+        .nav-link {
+            display: block;
+            text-decoration: none;
+            color: #344334;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 16px;
+            padding: 13px 12px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+        }
+
+        .nav-link:hover {
+            background: #eaf3e5;
+            color: #315b35;
+        }
+
+        .nav-link.active {
+            background: #c5e3a7;
+            font-weight: bold;
+        }
+
+        .resource-heading {
+            width: 700px;
+            margin: 30px auto 12px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 22px;
+            color: #315b35;
+        }
+
+        .resource-link {
+            display: block;
+            width: 700px;
+            box-sizing: border-box;
+            margin: 0 auto 10px;
+            padding: 14px 18px;
+            background: white;
+            border: 2px solid #64a470;
+            color: #344334;
+            border-radius: 14px;
+            text-decoration: none;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 15px;
+        }
+
+        .resource-link:hover {
+            background: #eaf3e5;
+            color: #315b35;
+        }
+
+        .resources-intro {
+            max-width: 620px;
+            margin: 0 auto 30px;
+            text-align: center;
+            color: #6f7d6b;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .notes-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .add-note-button {
+            background: #eaf3e5;
+            color: #39804a;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+        }
+
+        .add-note-button:hover { background: #d8ebd0; }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            width: 900px;
+            margin: 0 auto;
+        }
+
+        .note-card {
+            background: white;
+            border: 2px solid #64a470;
+            border-radius: 14px;
+            padding: 16px;
+            min-height: 150px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .note-card:hover { background: #f7fbf4; }
+
+        .note-card .note-date {
+            font-size: 12px;
+            color: #7b8577;
+            margin-bottom: 4px;
+        }
+
+        .note-card .note-topic {
+            font-size: 17px;
+            color: #315b35;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .note-card .note-body {
+            font-size: 14px;
+            color: #344334;
+            line-height: 1.5;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+        }
+
+        .note-form {
+            display: none;
+            width: 500px;
+            margin: 0 auto 30px;
+            padding: 20px;
+            background: white;
+            border: 2px solid #64a470;
+            border-radius: 14px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+        }
+
+        .note-form.open { display: block; }
+
+        .note-form input,
+        .note-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border: 1px solid #cfe0c7;
+            border-radius: 10px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 14px;
+            color: #344334;
+            background: #f9fcf7;
+        }
+
+        .note-form textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .note-form input:focus,
+        .note-form textarea:focus {
+            outline: none;
+            border-color: #64a470;
+        }
+
+        .note-form-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .save-note-button,
+        .cancel-note-button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .save-note-button {
+            background: #39764b;
+            color: white;
+        }
+
+        .cancel-note-button {
+            background: #eaf3e5;
+            color: #39804a;
+        }
+
+        .add-resource-button {
+            display: block;
+            margin: 30px auto 0;
+            background: #eaf3e5;
+            color: #39804a;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .add-resource-button:hover { background: #d8ebd0; }
+
+        .resource-form {
+            display: none;
+            width: 500px;
+            margin: 20px auto 0;
+            padding: 20px;
+            background: white;
+            border: 2px solid #64a470;
+            border-radius: 14px;
+        }
+
+        .resource-form.open { display: block; }
+
+        .resource-form input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border: 1px solid #cfe0c7;
+            border-radius: 10px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 14px;
+            background: #f9fcf7;
+            color: #344334;
+        }
+
+        .resource-form input:focus {
+            outline: none;
+            border-color: #64a470;
+        }
+    </style>
+</head>
+
+<body>
+    <button id="menuButton" class="menuButton">☰</button>
+
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h2>Tulia</h2>
+            <button id="closeSidebar" class="close-button">×</button>
+        </div>
+        <hr>
+        <h2>Your personal AI study companion</h2>
+        <a href="#home" class="nav-link" onclick="showPage('home')">Home</a>
+        <a href="#calendarCard" class="nav-link" onclick="scrollToCalendar()">Calendar</a>
+        <a href="#tasksCard" class="nav-link" onclick="scrollToTasks()">Tasks</a>
+        <a href="#notes" class="nav-link" onclick="showPage('notes')">My Notes</a>
+        <a href="#resources" class="nav-link" onclick="showPage('resources')">Resources</a>
+        <a href="#stats" class="nav-link" onclick="showPage('stats')">Statistics</a>
+        <hr>
+        <h2>Personalization</h2>
+        <a href="#" class="nav-link">Themes and Personalization</a>
+        <a href="#" class="nav-link">Settings</a>
+        <a href="#" class="nav-link">Help and Feedback</a>
+    </nav>
+
+    <div class="top-buttons">
+        <button id="profilebutton" class="top-button" title="Profile">👤</button>
+        <button id="gardenbutton" class="top-button" title="Garden">🌿</button>
+    </div>
+
+    <!-- HOME -->
+    <div class="page-section active" id="home">
+        <h1>Tulia☘️</h1>
+        <h2>Start with progression</h2>
+
+        <div class="Start-studying">
+            <h2>Start studying →</h2>
+            <h2 class="subtitle">One step at a time</h2>
+            <hr>
+            <button id="startSessionButton">Start session</button>
+        </div>
+
+        <div class="Tulia-AI">
+            <div class="AI-card-header">
+                <span class="AI-icon">✦</span>
+                <div>
+                    <h2>Tulia AI</h2>
+                    <p>Your personal AI assistant</p>
+                </div>
+            </div>
+            <p>Learn smarter, one step at a time</p>
+            <div class="AI-features">
+                <span>Summarize notes</span>
+                <span>Generate quizzes</span>
+                <span>Create flashcards</span>
+                <span>Ask about PDF/text</span>
+            </div>
+            <button id="openAIButton">Open Tulia AI →</button>
+        </div>
+
+        <!-- CALENDAR CARD (lives on Home) -->
+        <div class="Calendar" id="calendarCard">
+            <div class="calendar-header">
+                <button id="prevMonth">←</button>
+                <h2 id="monthYear"></h2>
+                <button id="nextMonth">→</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="Todays-Task" id="tasksCard">
+            <div class="task-header">
+                <div>
+                    <h2>Today's Tasks</h2>
+                    <p>Small steps count.</p>
+                </div>
+                <span class="task-icon">🌱</span>
+            </div>
+            <hr>
+            <div class="progress-header">
+                <h3>Daily progress</h3>
+                <span id="progressCount">0/0</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="task-list" id="taskList"></div>
+            <button id="addTaskButton" class="add-task-button">+ Add task</button>
+        </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="page-section" id="notes">
+        <div class="notes-header">
+            <h1>Your Notes</h1>
+            <button class="add-note-button" onclick="addNote()">+</button>
+        </div>
+        <div class="note-form" id="noteForm">
+                       <input type="text" id="noteTopic" placeholder="Topic (e.g. French vocabulary)">
+            <textarea id="noteBody" placeholder="Write your note here..."></textarea>
+
+            <div class="note-form-buttons">
+                <button class="save-note-button" onclick="saveNote()">Save note</button>
+                <button class="cancel-note-button" onclick="closeForm()">Cancel</button>
+            </div>
+        </div>
+
+        <div class="notes-grid" id="notesGrid"></div>
+    </div>
+
+    <!-- RESOURCES -->
+    <div class="page-section" id="resources">
+        <h1>Resources</h1>
+        <p class="resources-intro">
+            Please note that all links below are external sources and property goes to the respective owners.
+        </p>
+
+        <h3 class="resource-heading">Maths</h3>
+        <a class="resource-link" href="https://www.khanacademy.org" target="_blank" rel="noopener">Khan Academy — video lessons and practice</a>
+        <a class="resource-link" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Desmos — graphing calculator</a>
+        <a class="resource-link" href="https://corbettmaths.com" target="_blank" rel="noopener">Corbettmaths — worksheets with answers</a>
+
+        <h3 class="resource-heading">Sciences</h3>
+        <a class="resource-link" href="https://phet.colorado.edu" target="_blank" rel="noopener">PhET — interactive science simulations</a>
+        <a class="resource-link" href="https://www.ck12.org" target="_blank" rel="noopener">CK-12 — free textbooks and practice</a>
+        <a class="resource-link" href="https://www.biointeractive.org" target="_blank" rel="noopener">BioInteractive — real research data</a>
+
+        <h3 class="resource-heading">French and Languages</h3>
+        <a class="resource-link" href="https://apprendre.tv5monde.com" target="_blank" rel="noopener">TV5Monde — French exercises by level</a>
+        <a class="resource-link" href="https://www.duolingo.com" target="_blank" rel="noopener">Duolingo — daily vocabulary streaks</a>
+        <a class="resource-link" href="https://www.wordreference.com" target="_blank" rel="noopener">WordReference — dictionary and conjugations</a>
+
+        <h3 class="resource-heading">History and Humanities</h3>
+        <a class="resource-link" href="https://www.bbc.co.uk/bitesize" target="_blank" rel="noopener">BBC Bitesize — topic summaries</a>
+        <a class="resource-link" href="https://www.jstor.org/open" target="_blank" rel="noopener">JSTOR Open — free academic articles</a>
+        <a class="resource-link" href="https://ourworldindata.org" target="_blank" rel="noopener">Our World in Data — charts and statistics</a>
+
+        <h3 class="resource-heading">Study and Writing</h3>
+        <a class="resource-link" href="https://quizlet.com" target="_blank" rel="noopener">Quizlet — flashcards</a>
+        <a class="resource-link" href="https://owl.purdue.edu" target="_blank" rel="noopener">Purdue OWL — citation and essay structure</a>
+        <a class="resource-link" href="https://www.zotero.org" target="_blank" rel="noopener">Zotero — free reference manager</a>
+
+        <div id="customResources"></div>
+
+        <button class="add-resource-button" onclick="addResource()">+ Add resource</button>
+
+        <div class="resource-form" id="resourceForm">
+            <input type="text" id="resourceName" placeholder="Site name (e.g. BBC Bitesize)">
+            <input type="url" id="resourceUrl" placeholder="https://example.com">
+            <input type="text" id="resourceDesc" placeholder="What it's for (optional)">
+            <div class="note-form-buttons">
+                <button class="save-note-button" onclick="saveResource()">Save</button>
+                <button class="cancel-note-button" onclick="closeResourceForm()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="page-section" id="stats">
+        <h1>Statistics</h1>
+        <p>Nothing here yet.</p>
+    </div>
+
+<script>
+    // ---- sidebar ----
+    const sidebar = document.getElementById("sidebar");
+    document.getElementById("menuButton").addEventListener("click", function () {
+        sidebar.classList.add("open");
+    });
+    document.getElementById("closeSidebar").addEventListener("click", function () {
+        sidebar.classList.remove("open");
+    });
+
+    // ---- page switching ----
+    function showPage(id) {
+        document.querySelectorAll(".page-section").forEach(function (section) {
+            section.classList.remove("active");
+        });
+        document.getElementById(id).classList.add("active");
+
+        document.querySelectorAll(".nav-link").forEach(function (link) {
+            link.classList.remove("active");
+        });
+        const activeLink = document.querySelector('.nav-link[href="#' + id + '"]');
+        if (activeLink) activeLink.classList.add("active");
+
+        sidebar.classList.remove("open");
+    }
+
+    // ---- calendar link: stay on Home, scroll to the card ----
+    function scrollToCalendar() {
+        showPage("home");
+        document.getElementById("calendarCard").scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+    // ---- tasks link ----
+    function scrollToTasks() {
+        showPage("home");
+        document.getElementById("tasksCard").scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+    window.addEventListener("load", function () {
+        const hash = window.location.hash.replace("#", "");
+        if (hash === "calendarCard" || hash === "tasksCard") {
+            showPage("home");
+            document.getElementById(hash).scrollIntoView({ block: "center" });
+        } else if (hash && document.getElementById(hash)) {
+            showPage(hash);
+        }
+    });
+
+    // ---- calendar ----
+    const monthYear = document.getElementById("monthYear");
+    const calendarGrid = document.getElementById("calendarGrid");
+    let currentDate = new Date();
+
+    function generateCalendar() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        monthYear.textContent = currentDate.toLocaleDateString("en", {
+            month: "long",
+            year: "numeric"
+        });
+
+        calendarGrid.innerHTML = "";
+
+        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (day) {
+            const heading = document.createElement("div");
+            heading.textContent = day;
+            heading.classList.add("weekday");
+            calendarGrid.appendChild(heading);
+        });
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const offset = (firstDay + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        for (let i = 0; i < offset; i++) {
+            const emptyDay = document.createElement("div");
+            emptyDay.classList.add("empty-day");
+            calendarGrid.appendChild(emptyDay);
+        }
+
+        const today = new Date();
+        const isThisMonth =
+            today.getFullYear() === year && today.getMonth() === month;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dayCell = document.createElement("div");
+            dayCell.textContent = day;
+            dayCell.classList.add("calendar-day");
+
+            if (isThisMonth && day === today.getDate()) {
+                dayCell.classList.add("today");
+            }
+
+            calendarGrid.appendChild(dayCell);
+        }
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", function () {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        generateCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", function () {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        generateCalendar();
+    });
+
+    // ---- navigation buttons ----
+    document.getElementById("gardenbutton").addEventListener("click", function () {
+        window.location.href = "garden.html";
+    });
+
+    document.getElementById("profilebutton").addEventListener("click", function () {
+        window.location.href = "profile.html";
+    });
+
+    document.getElementById("startSessionButton").addEventListener("click", function () {
+        window.location.href = "sessions.html";
+    });
+
+    document.getElementById("addTaskButton").addEventListener("click", function () {
+        window.location.href = "addtask.html";
+    });
+
+    // ---- tasks ----
+    const taskList = document.getElementById("taskList");
+    const progressCount = document.getElementById("progressCount");
+    const progressFill = document.querySelector(".progress-fill");
+
+    function getTasks() {
+        let raw;
+        try {
+            raw = JSON.parse(localStorage.getItem("tuliaTasks"));
+        } catch (err) {
+            raw = null;
+        }
+        if (!Array.isArray(raw)) return [];
+
+        return raw.map(function (t) {
+            if (typeof t === "string") return { text: t, done: false };
+            return {
+                ...t,
+                text: t.text || t.name || t.title || "Untitled task",
+                done: !!t.done
+            };
+        });
+    }
+
+    function saveTasks(tasks) {
+        localStorage.setItem("tuliaTasks", JSON.stringify(tasks));
+    }
+
+    // Only seed when nothing is saved yet
+    function seedTasks() {
+        if (localStorage.getItem("tuliaTasks") === null) {
+            saveTasks([
+                { text: "French — revise vocabulary", done: false },
+                { text: "Maths — practice problems", done: false },
+                { text: "Science — read notes", done: false }
+            ]);
+        }
+    }
+
+    function renderTasks() {
+        const tasks = getTasks();
+        taskList.innerHTML = "";
+
+        tasks.forEach(function (task, index) {
+            const row = document.createElement("div");
+            row.className = "task-row";
+
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.dataset.index = index;
+            box.checked = task.done;
+
+            const label = document.createElement("span");
+            label.textContent = task.text;
+
+            row.appendChild(box);
+            row.appendChild(label);
+            taskList.appendChild(row);
+        });
+
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const boxes = taskList.querySelectorAll('input[type="checkbox"]');
+        const total = boxes.length;
+        const done = taskList.querySelectorAll('input[type="checkbox"]:checked').length;
+
+        progressCount.textContent = done + "/" + total;
+        progressFill.style.width = (total === 0 ? 0 : (done / total) * 100) + "%";
+    }
+
+    taskList.addEventListener("change", function (e) {
+        if (e.target.type !== "checkbox") return;
+        const tasks = getTasks();
+        const i = Number(e.target.dataset.index);
+        if (!tasks[i]) return;
+        tasks[i].done = e.target.checked;
+        saveTasks(tasks);
+        updateProgress();
+    });
+
+    // ---- notes ----
+    let notes = [];
+    try {
+        notes = JSON.parse(localStorage.getItem("tuliaNotes")) || [];
+    } catch (err) {
+        notes = [];
+    }
+
+    let editingIndex = null;
+
+    function renderNotes() {
+        const grid = document.getElementById("notesGrid");
+        grid.innerHTML = "";
+
+        if (notes.length === 0) {
+            grid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: #7b8577;">No notes yet. Tap + to add one.</p>';
+            return;
+        }
+
+        notes.forEach(function (note, index) {
+            const card = document.createElement("div");
+            card.className = "note-card";
+
+            const date = document.createElement("div");
+            date.className = "note-date";
+            date.textContent = note.date;
+
+            const topic = document.createElement("div");
+            topic.className = "note-topic";
+            topic.textContent = note.topic;
+
+            const body = document.createElement("div");
+            body.className = "note-body";
+            body.textContent = note.body;
+
+            card.append(date, topic, body);
+            card.onclick = function () { openNote(index); };
+            grid.appendChild(card);
+        });
+    }
+
+    function openNote(index) {
+        const note = notes[index];
+        if (!note) return;
+        editingIndex = index;
+        document.getElementById("noteTopic").value = note.topic;
+        document.getElementById("noteBody").value = note.body;
+        document.getElementById("noteForm").classList.add("open");
+    }
+
+    function addNote() {
+        editingIndex = null;
+        document.getElementById("noteForm").classList.add("open");
+        document.getElementById("noteTopic").focus();
+    }
+
+    function closeForm() {
+        editingIndex = null;
+        document.getElementById("noteForm").classList.remove("open");
+        document.getElementById("noteTopic").value = "";
+        document.getElementById("noteBody").value = "";
+    }
+
+    function saveNote() {
+        const topic = document.getElementById("noteTopic").value.trim();
+        const body = document.getElementById("noteBody").value.trim();
+
+        if (!topic || !body) {
+            alert("Add a topic and a note first.");
+            return;
+        }
+
+        const note = {
+            topic: topic,
+            body: body,
+            date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+        };
+
+        if (editingIndex !== null) {
+            notes[editingIndex] = note;
+        } else {
+            notes.unshift(note);
+        }
+
+        localStorage.setItem("tuliaNotes", JSON.stringify(notes));
+        closeForm();
+        renderNotes();
+    }
+
+    // ---- resources ----
+    let resources = [];
+    try {
+        resources = JSON.parse(localStorage.getItem("tuliaResources")) || [];
+    } catch (err) {
+        resources = [];
+    }
+
+    function renderResources() {
+        const box = document.getElementById("customResources");
+        box.innerHTML = "";
+
+        resources.forEach(function (res) {
+            const link = document.createElement("a");
+            link.className = "resource-link";
+            link.href = res.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = res.desc ? res.name + " — " + res.desc : res.name;
+            box.appendChild(link);
+        });
+    }
+
+    function addResource() {
+        document.getElementById("resourceForm").classList.add("open");
+        document.getElementById("resourceName").focus();
+    }
+
+    function closeResourceForm() {
+        document.getElementById("resourceForm").classList.remove("open");
+        ["resourceName", "resourceUrl", "resourceDesc"].forEach(function (id) {
+            document.getElementById(id).value = "";
+        });
+    }
+
+    function saveResource() {
+        const name = document.getElementById("resourceName").value.trim();
+        let url = document.getElementById("resourceUrl").value.trim();
+        const desc = document.getElementById("resourceDesc").value.trim();
+
+        if (!name || !url) {
+            alert("Add a name and a link first.");
+            return;
+        }
+
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            url = "https://" + url;
+        }
+
+        resources.push({ name: name, url: url, desc: desc });
+        localStorage.setItem("tuliaResources", JSON.stringify(resources));
+        closeResourceForm();
+        renderResources();
+    }
+
+    // ---- start everything ----
+    seedTasks();
+    renderTasks();
+    renderNotes();
+    renderResources();
+    generateCalendar();
+
+    window.addEventListener("focus", function () {
+        renderTasks();
+        generateCalendar();
+    });
+</script>
+
+</body>
+</html>
