@@ -21,11 +21,25 @@
     </div>
 
  <h3 class="field-label">Subject</h3>
-<div class="bottom">
-    <button type="button" class="subject-chip" data-value="Math">Math</button>
-    <button type="button" class="subject-chip" data-value="History">History</button>
-    <button type="button" class="subject-chip" data-value="Science">Science</button>
-    <button type="button" class="subject-chip" data-value="Other">Other</button>
+
+   <div class="bottom">
+    <button class="chip active" data-subject="all">All</button>
+    <button class="chip" data-subject="maths">Maths</button>
+    <button class="chip" data-subject="history">History</button>
+    <button class="chip" data-subject="science">Science</button>
+
+    <div class="chip-dropdown">
+        <button class="chip" id="otherChip">Other ▾</button>
+        <div class="chip-menu" id="otherMenu">
+            <button data-subject="french">French</button>
+            <button data-subject="english">English</button>
+            <button data-subject="geography">Geography</button>
+            <button data-subject="art">Art</button>
+              <button data-subject="INS">INS</button>
+            <button data-subject="ems">EMS</button>
+            <button data-subject="life Skills">Life Skills</button>
+        </div>
+    </div>
 </div>
 
 
@@ -131,6 +145,69 @@
     cursor: pointer;
 }
 
+.bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    max-width: 500px;
+    margin: 20px auto 0;
+}
+
+.chip {
+    font-family: inherit;
+    font-size: 15px;
+    padding: 12px 20px;
+    border: 1.5px solid #c5e3a7;
+    border-radius: 30px;
+    background: white;
+    color: #2b1a08;
+    cursor: pointer;
+}
+
+.chip:hover { background: #eaf3e5; }
+
+.chip.active,
+.chip.selected {
+    background: #39764b;
+    border-color: #39764b;
+    color: white;
+}
+
+.chip-dropdown { position: relative; }
+
+.chip-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 180px;
+    background: white;
+    border: 2px solid #64a470;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(31, 81, 54, 0.14);
+    padding: 6px;
+    z-index: 1005;
+}
+
+.chip-menu.open { display: block; }
+
+.chip-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    font-size: 15px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: #2b1a08;
+    cursor: pointer;
+}
+
+.chip-menu button:hover { background: #eaf3e5; color: #315b35; }
 
 
 #saveTaskButton:hover {
@@ -229,64 +306,106 @@
 
 <script>
 
-      function goBack() {
-            if (window.history.length > 1) {
-                window.history.back();
-            } else {
-                window.location.href = "index.html"; // Fallback page
-            }
-        }
+    function goBack() {
+    window.location.href = "index.html";
+}
 
-        let selectedSubject = null;
+let selectedSubject = null;
 let selectedTime = null;
 
-// one handler for both chip rows
-document.querySelectorAll('.subject-chip, .time-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-        const group = chip.classList.contains('subject-chip') ? '.subject-chip' : '.time-chip';
+// ---- subject chips (top level + inside the Other menu) ----
+const otherChip = document.getElementById("otherChip");
+const otherMenu = document.getElementById("otherMenu");
 
-        // clear the others in this row
-        document.querySelectorAll(group).forEach(c => c.classList.remove('selected'));
+otherChip.addEventListener("click", function (e) {
+    e.stopPropagation();
+    otherMenu.classList.toggle("open");
+});
 
-        chip.classList.add('selected');
+document.addEventListener("click", function () {
+    otherMenu.classList.remove("open");
+});
 
-        if (group === '.subject-chip') {
-            selectedSubject = chip.dataset.value;
-        } else {
-            selectedTime = chip.dataset.value;
+document.querySelectorAll("[data-subject]").forEach(function (button) {
+    button.addEventListener("click", function (e) {
+        e.stopPropagation();
+
+        document.querySelectorAll("[data-subject]").forEach(function (b) {
+            b.classList.remove("selected");
+        });
+        document.querySelectorAll(".chip").forEach(function (c) {
+            c.classList.remove("active");
+        });
+
+        this.classList.add("selected");
+        otherMenu.classList.remove("open");
+
+        if (this === otherChip) {
+            // "Other" is just the opener, not a real subject
+            otherChip.classList.add("active");
+            selectedSubject = null;
+            return;
         }
+
+        // if it's a menu item, mark the Other chip as the active one
+        if (this.parentElement === otherMenu) {
+            otherChip.classList.add("active");
+        } else {
+            this.classList.add("active");
+        }
+
+        selectedSubject = this.dataset.subject;
     });
 });
 
-document.getElementById('saveTaskButton').addEventListener('click', () => {
-    const name = document.getElementById('taskName').value.trim();
+// ---- time chips ----
+document.querySelectorAll(".time-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+        document.querySelectorAll(".time-chip").forEach(function (c) {
+            c.classList.remove("selected");
+        });
+        chip.classList.add("selected");
+        selectedTime = chip.dataset.value;
+    });
+});
+
+// ---- save ----
+document.getElementById("saveTaskButton").addEventListener("click", function () {
+    const name = document.getElementById("taskName").value.trim();
 
     if (!name) {
-        alert('Give your task a name first.');
+        alert("Give your task a name first.");
+        return;
+    }
+
+    if (!selectedSubject) {
+        alert("Pick a subject first.");
         return;
     }
 
     const task = {
         id: Date.now(),
-        name: name,
+        text: name,          // homepage reads this
+        name: name,          // kept so nothing else breaks
         subject: selectedSubject,
         minutes: selectedTime,
         done: false,
         created: new Date().toISOString()
     };
 
-    const tasks = JSON.parse(localStorage.getItem('tuliaTasks') || '[]');
+    const tasks = JSON.parse(localStorage.getItem("tuliaTasks") || "[]");
     tasks.push(task);
-    localStorage.setItem('tuliaTasks', JSON.stringify(tasks));
+    localStorage.setItem("tuliaTasks", JSON.stringify(tasks));
 
-    // show the banner, then go to sessions
-    const toast = document.getElementById('toast');
-    toast.classList.add('show');
+    const toast = document.getElementById("toast");
+    toast.classList.add("show");
 
-    setTimeout(() => {
-        window.location.href = 'sessions.html';
-    }, 1200);
+  setTimeout(function () {
+    window.location.href = "sessions.html";
+}, 1200);
+
 });
+
 
 
 </script>
