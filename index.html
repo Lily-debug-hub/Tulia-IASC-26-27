@@ -17,11 +17,55 @@
             border-radius: 25px;
             text-align: left;
             padding-left: 20px;
-            width: 700px;
+            width: min(700px, 92vw);
             height: 150px;
             background: white;
-            margin: 0 auto 25px;
+            box-sizing: border-box;
+            margin: 0 auto 24px;
         }
+
+        .garden-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 75px;
+            width: min(700px, 92vw);
+            margin: 0 auto 24px;
+            padding: 14px 18px;
+            border-radius: 25px;
+            background: white;
+            border: 2px solid #64a470;
+            color: #1f5136;
+            text-decoration: none;
+            box-sizing: border-box;
+            box-shadow: 0 2px 8px rgba(31, 81, 54, 0.08);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .garden-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 1px 4px rgba(31, 81, 54, 0.12);
+        }
+
+        .garden-icon { font-size: 22px; line-height: 1; }
+
+        .garden-text {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            text-align: left;
+        }
+
+        .garden-text strong { font-size: 16px; font-weight: 600; }
+        .garden-text small  { font-size: 12.5px; opacity: 0.7; margin-top: 2px; }
+
+        .garden-arrow {
+            font-size: 18px;
+            opacity: 0.5;
+            transition: transform 0.15s ease;
+        }
+
+        .garden-btn:active .garden-arrow { transform: translateX(3px); }
 
         .Todays-Task,
         .Calendar {
@@ -42,8 +86,8 @@
             color: #39804a;
             border: 1px solid #dce6d5;
             border-radius: 10px;
-            width: 45px;
-            height: 45px;
+            width: 48px;
+            height: 48px;
             font-size: 20px;
             cursor: pointer;
         }
@@ -52,7 +96,7 @@
 
         h1 {
             font-family: Georgia, 'Times New Roman', Times, serif;
-            font-size: 75px;
+            font-size: clamp(40px, 10vw, 75px);
             margin-top: 10px;
             text-align: center;
             margin-bottom: 5px;
@@ -101,8 +145,8 @@
 
         .Tulia-AI {
             box-sizing: border-box;
-            width: 700px;
-            margin: 0 auto 25px;
+            width: min(700px, 92vw);
+            margin: 0 auto 24px;
             padding: 25px;
             background-color: white;
             border: 2px solid #67ba78;
@@ -173,12 +217,12 @@
 
         .Calendar {
             box-sizing: border-box;
-            width: 700px;
+            width: min(700px, 92vw);
             min-height: 350px;
             padding: 20px;
             background: white;
             border-radius: 20px;
-            margin: 0 auto 20px;
+            margin: 0 auto 24px;
         }
 
         .calendar-header {
@@ -239,14 +283,89 @@
             background: #315b35;
         }
 
+        .calendar-day.has-event {
+            background: #d8ebd0;
+            font-weight: bold;
+        }
+
+        .calendar-day.today.has-event {
+            background: #39764b;
+        }
+
+        .event-form {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border: 2px solid #64a470;
+            border-radius: 14px;
+            background: #f9fcf7;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+        }
+
+        .event-form.open { display: block; }
+
+        .event-form h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            color: #315b35;
+        }
+
+        .event-form input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 12px;
+            margin-bottom: 10px;
+            border: 1px solid #cfe0c7;
+            border-radius: 10px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 14px;
+            background: white;
+            color: #344334;
+        }
+
+        .event-form input:focus {
+            outline: none;
+            border-color: #64a470;
+        }
+
+        .event-list {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .event-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: #eaf3e5;
+            border-radius: 10px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 14px;
+            color: #344334;
+        }
+
+        .event-item button {
+            border: none;
+            background: none;
+            color: #7b8577;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .event-item button:hover { color: #315b35; }
+
         .Todays-Task {
             box-sizing: border-box;
             border-radius: 25px;
-            width: 700px;
+            width: min(700px, 92vw);
             min-height: 300px;
             background: white;
             padding: 25px;
-            margin: 0 auto 20px;
+            margin: 0 auto 24px;
         }
 
         .task-header {
@@ -437,7 +556,7 @@
         }
 
         .resource-heading {
-            width: 700px;
+            width: min(700px, 92vw);
             margin: 30px auto 12px;
             font-family: Georgia, 'Times New Roman', Times, serif;
             font-size: 22px;
@@ -446,7 +565,7 @@
 
         .resource-link {
             display: block;
-            width: 700px;
+            width: min(700px, 92vw);
             box-sizing: border-box;
             margin: 0 auto 10px;
             padding: 14px 18px;
@@ -467,6 +586,7 @@
         .resources-intro {
             max-width: 620px;
             margin: 0 auto 30px;
+            padding: 0 16px;
             text-align: center;
             color: #6f7d6b;
             font-family: Georgia, 'Times New Roman', Times, serif;
@@ -501,7 +621,7 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 18px;
-            width: 900px;
+            width: min(900px, 92vw);
             margin: 0 auto;
         }
 
@@ -543,7 +663,7 @@
 
         .note-form {
             display: none;
-            width: 500px;
+            width: min(500px, 92vw);
             margin: 0 auto 30px;
             padding: 20px;
             background: white;
@@ -621,7 +741,7 @@
 
         .resource-form {
             display: none;
-            width: 500px;
+            width: min(500px, 92vw);
             margin: 20px auto 0;
             padding: 20px;
             background: white;
@@ -647,6 +767,15 @@
         .resource-form input:focus {
             outline: none;
             border-color: #64a470;
+        }
+
+        @media (max-width: 700px) {
+            .notes-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 420px) {
+            .notes-grid { grid-template-columns: 1fr; }
+            .AI-features { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -676,7 +805,7 @@
 
     <div class="top-buttons">
         <button id="profilebutton" class="top-button" title="Profile">👤</button>
-        <button id="gardenbutton" class="top-button" title="Garden">🌿</button>
+        <button id="gardenbutton" class="top-button" title="Garden">🌱</button>
     </div>
 
     <!-- HOME -->
@@ -690,11 +819,16 @@
             <hr>
             <button id="startSessionButton">Start session</button>
         </div>
-<div class=" View-garden">
-    <h2> View your garden</h2>
-    <h3 class="subtitle"> Finish a session to plant a plant </h3>
-    <button id="viewgardenButton"> View Garden </button>
-</div>
+
+        <a href="garden.html" class="garden-btn">
+            <span class="garden-icon">🌱</span>
+            <span class="garden-text">
+                <strong>View garden</strong>
+                <small>See what you've grown</small>
+            </span>
+            <span class="garden-arrow">→</span>
+        </a>
+
         <div class="Tulia-AI">
             <div class="AI-card-header">
                 <span class="AI-icon">✦</span>
@@ -721,6 +855,17 @@
                 <button id="nextMonth">→</button>
             </div>
             <div class="calendar-grid" id="calendarGrid"></div>
+
+            <div class="event-form" id="eventForm">
+                <h3 id="eventFormTitle">Add event</h3>
+                <input type="text" id="eventTitle" placeholder="What's happening? (e.g. Maths test)">
+                <input type="time" id="eventTime">
+                <div class="note-form-buttons">
+                    <button class="save-note-button" onclick="saveEvent()">Save</button>
+                    <button class="cancel-note-button" onclick="closeEventForm()">Cancel</button>
+                </div>
+            </div>
+            <div class="event-list" id="eventList"></div>
         </div>
 
         <div class="Todays-Task" id="tasksCard">
@@ -751,7 +896,7 @@
             <button class="add-note-button" onclick="addNote()">+</button>
         </div>
         <div class="note-form" id="noteForm">
-                       <input type="text" id="noteTopic" placeholder="Topic (e.g. French vocabulary)">
+            <input type="text" id="noteTopic" placeholder="Topic (e.g. French vocabulary)">
             <textarea id="noteBody" placeholder="Write your note here..."></textarea>
 
             <div class="note-form-buttons">
@@ -911,10 +1056,22 @@
             const dayCell = document.createElement("div");
             dayCell.textContent = day;
             dayCell.classList.add("calendar-day");
+            dayCell.dataset.date = year + "-" +
+                String(month + 1).padStart(2, "0") + "-" +
+                String(day).padStart(2, "0");
 
-            if (isThisMonth && day === today.getDate()) {
+                       if (isThisMonth && day === today.getDate()) {
                 dayCell.classList.add("today");
             }
+
+
+            if (getEventsForDate(dayCell.dataset.date).length > 0) {
+                dayCell.classList.add("has-event");
+            }
+
+            dayCell.addEventListener("click", function () {
+                openEventForm(dayCell.dataset.date);
+            });
 
             calendarGrid.appendChild(dayCell);
         }
@@ -930,7 +1087,259 @@
         generateCalendar();
     });
 
-    // ---- navigation buttons ----
+    // ---- events storage ----
+    function getEvents() {
+        return JSON.parse(localStorage.getItem("tuliaEvents") || "[]");
+    }
+
+    function saveEvents(events) {
+        localStorage.setItem("tuliaEvents", JSON.stringify(events));
+    }
+
+    function getEventsForDate(date) {
+        return getEvents().filter(function (e) { return e.date === date; });
+    }
+
+    let selectedDate = null;
+
+    function openEventForm(date) {
+        selectedDate = date;
+        const form = document.getElementById("eventForm");
+        document.getElementById("eventFormTitle").textContent = "Add event — " + date;
+        document.getElementById("eventTitle").value = "";
+        document.getElementById("eventTime").value = "";
+        form.classList.add("open");
+        document.getElementById("eventTitle").focus();
+    }
+
+    function closeEventForm() {
+        document.getElementById("eventForm").classList.remove("open");
+        selectedDate = null;
+    }
+
+    function saveEvent() {
+        const title = document.getElementById("eventTitle").value.trim();
+        const time = document.getElementById("eventTime").value;
+        if (!title || !selectedDate) return;
+
+        const events = getEvents();
+        events.push({ id: Date.now(), date: selectedDate, title: title, time: time });
+        saveEvents(events);
+
+        closeEventForm();
+        generateCalendar();
+        renderEvents();
+    }
+
+    function deleteEvent(id) {
+        saveEvents(getEvents().filter(function (e) { return e.id !== id; }));
+        generateCalendar();
+        renderEvents();
+    }
+
+    function renderEvents() {
+        const list = document.getElementById("eventList");
+        list.innerHTML = "";
+
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const upcoming = getEvents()
+            .filter(function (e) { return e.date >= todayStr; })
+            .sort(function (a, b) {
+                return (a.date + a.time).localeCompare(b.date + b.time);
+            });
+
+        if (upcoming.length === 0) return;
+
+        upcoming.forEach(function (event) {
+            const item = document.createElement("div");
+            item.classList.add("event-item");
+
+            const label = document.createElement("span");
+            label.textContent = event.date + (event.time ? " · " + event.time : "") + " — " + event.title;
+
+            const del = document.createElement("button");
+            del.textContent = "×";
+            del.title = "Delete event";
+            del.addEventListener("click", function () { deleteEvent(event.id); });
+
+            item.appendChild(label);
+            item.appendChild(del);
+            list.appendChild(item);
+        });
+    }
+
+    generateCalendar();
+    renderEvents();
+
+    // ---- tasks ----
+    function getTasks() {
+        return JSON.parse(localStorage.getItem("tuliaTasks") || "[]");
+    }
+
+    function saveTasks(tasks) {
+        localStorage.setItem("tuliaTasks", JSON.stringify(tasks));
+    }
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    const tasks = getTasks();
+    list.innerHTML = "";
+
+    tasks.forEach(function (task, index) {
+        // accept whatever key addtask.html used
+        const name = task.text || task.title || task.name || task.task || "";
+
+        const row = document.createElement("div");
+        row.classList.add("task-row");
+
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = !!task.done;
+        box.addEventListener("change", function () {
+            const all = getTasks();
+            all[index].done = box.checked;
+            saveTasks(all);
+            renderTasks();
+        });
+
+        const label = document.createElement("span");
+        label.textContent = name;
+        if (task.done) label.style.textDecoration = "line-through";
+
+        row.appendChild(box);
+        row.appendChild(label);
+        list.appendChild(row);
+    });
+
+    const done = tasks.filter(function (t) { return t.done; }).length;
+    document.getElementById("progressCount").textContent = done + "/" + tasks.length;
+    const pct = tasks.length ? (done / tasks.length) * 100 : 0;
+    document.querySelector(".progress-fill").style.width = pct + "%";
+}
+
+
+  document.getElementById("addTaskButton").addEventListener("click", function () {
+    window.location.href = "addtask.html";
+});
+
+
+    renderTasks();
+
+    // ---- notes ----
+    function getNotes() {
+        return JSON.parse(localStorage.getItem("tuliaNotes") || "[]");
+    }
+
+    function saveNotes(notes) {
+        localStorage.setItem("tuliaNotes", JSON.stringify(notes));
+    }
+
+    function addNote() {
+        document.getElementById("noteForm").classList.add("open");
+        document.getElementById("noteTopic").value = "";
+        document.getElementById("noteBody").value = "";
+        document.getElementById("noteTopic").focus();
+    }
+
+    function closeForm() {
+        document.getElementById("noteForm").classList.remove("open");
+    }
+
+    function saveNote() {
+        const topic = document.getElementById("noteTopic").value.trim();
+        const body = document.getElementById("noteBody").value.trim();
+        if (!topic && !body) return;
+
+        const notes = getNotes();
+        notes.unshift({
+            id: Date.now(),
+            topic: topic || "Untitled",
+            body: body,
+            date: new Date().toLocaleDateString("en-GB", {
+                day: "numeric", month: "short", year: "numeric"
+            })
+        });
+        saveNotes(notes);
+        closeForm();
+        renderNotes();
+    }
+
+    function deleteNote(id) {
+        if (!confirm("Delete this note?")) return;
+        saveNotes(getNotes().filter(function (n) { return n.id !== id; }));
+        renderNotes();
+    }
+
+    function renderNotes() {
+        const grid = document.getElementById("notesGrid");
+        grid.innerHTML = "";
+
+        getNotes().forEach(function (note) {
+            const card = document.createElement("div");
+            card.classList.add("note-card");
+            card.innerHTML =
+                '<div class="note-date">' + note.date + '</div>' +
+                '<div class="note-topic"></div>' +
+                '<div class="note-body"></div>';
+            card.querySelector(".note-topic").textContent = note.topic;
+            card.querySelector(".note-body").textContent = note.body;
+
+            card.addEventListener("dblclick", function () { deleteNote(note.id); });
+            grid.appendChild(card);
+        });
+    }
+
+    renderNotes();
+
+    // ---- resources ----
+    function getResources() {
+        return JSON.parse(localStorage.getItem("tuliaResources") || "[]");
+    }
+
+    function saveResources(list) {
+        localStorage.setItem("tuliaResources", JSON.stringify(list));
+    }
+
+    function addResource() {
+        document.getElementById("resourceForm").classList.add("open");
+    }
+
+    function closeResourceForm() {
+        document.getElementById("resourceForm").classList.remove("open");
+    }
+
+    function saveResource() {
+        const name = document.getElementById("resourceName").value.trim();
+        let url = document.getElementById("resourceUrl").value.trim();
+        const desc = document.getElementById("resourceDesc").value.trim();
+        if (!name || !url) return;
+        if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+        const list = getResources();
+        list.push({ id: Date.now(), name: name, url: url, desc: desc });
+        saveResources(list);
+        closeResourceForm();
+        renderResources();
+    }
+
+    function renderResources() {
+        const box = document.getElementById("customResources");
+        box.innerHTML = "";
+
+        getResources().forEach(function (r) {
+            const link = document.createElement("a");
+            link.classList.add("resource-link");
+            link.href = r.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = r.name + (r.desc ? " — " + r.desc : "");
+            box.appendChild(link);
+        });
+    }
+
+    renderResources();
+
+    // ---- top buttons ----
     document.getElementById("gardenbutton").addEventListener("click", function () {
         window.location.href = "garden.html";
     });
@@ -943,239 +1352,17 @@
         window.location.href = "sessions.html";
     });
 
-    document.getElementById("addTaskButton").addEventListener("click", function () {
-        window.location.href = "addtask.html";
+    document.getElementById("openAIButton").addEventListener("click", function () {
+        alert("Tulia AI is coming soon.");
     });
 
-    // ---- tasks ----
-    const taskList = document.getElementById("taskList");
-    const progressCount = document.getElementById("progressCount");
-    const progressFill = document.querySelector(".progress-fill");
-
-    function getTasks() {
-        let raw;
-        try {
-            raw = JSON.parse(localStorage.getItem("tuliaTasks"));
-        } catch (err) {
-            raw = null;
+    // ---- refresh events when returning to the tab ----
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+            generateCalendar();
+            renderEvents();
         }
-        if (!Array.isArray(raw)) return [];
-
-        return raw.map(function (t) {
-            if (typeof t === "string") return { text: t, done: false };
-            return {
-                ...t,
-                text: t.text || t.name || t.title || "Untitled task",
-                done: !!t.done
-            };
-        });
-    }
-
-    function saveTasks(tasks) {
-        localStorage.setItem("tuliaTasks", JSON.stringify(tasks));
-    }
-
- 
-
-    function renderTasks() {
-        const tasks = getTasks();
-        taskList.innerHTML = "";
-
-        tasks.forEach(function (task, index) {
-            const row = document.createElement("div");
-            row.className = "task-row";
-
-            const box = document.createElement("input");
-            box.type = "checkbox";
-            box.dataset.index = index;
-            box.checked = task.done;
-
-            const label = document.createElement("span");
-            label.textContent = task.text;
-
-            row.appendChild(box);
-            row.appendChild(label);
-            taskList.appendChild(row);
-        });
-
-        updateProgress();
-    }
-
-    function updateProgress() {
-        const boxes = taskList.querySelectorAll('input[type="checkbox"]');
-        const total = boxes.length;
-        const done = taskList.querySelectorAll('input[type="checkbox"]:checked').length;
-
-        progressCount.textContent = done + "/" + total;
-        progressFill.style.width = (total === 0 ? 0 : (done / total) * 100) + "%";
-    }
-
-    taskList.addEventListener("change", function (e) {
-        if (e.target.type !== "checkbox") return;
-        const tasks = getTasks();
-        const i = Number(e.target.dataset.index);
-        if (!tasks[i]) return;
-        tasks[i].done = e.target.checked;
-        saveTasks(tasks);
-        updateProgress();
-    });
-
-    // ---- notes ----
-    let notes = [];
-    try {
-        notes = JSON.parse(localStorage.getItem("tuliaNotes")) || [];
-    } catch (err) {
-        notes = [];
-    }
-
-    let editingIndex = null;
-
-    function renderNotes() {
-        const grid = document.getElementById("notesGrid");
-        grid.innerHTML = "";
-
-        if (notes.length === 0) {
-            grid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: #7b8577;">No notes yet. Tap + to add one.</p>';
-            return;
-        }
-
-        notes.forEach(function (note, index) {
-            const card = document.createElement("div");
-            card.className = "note-card";
-
-            const date = document.createElement("div");
-            date.className = "note-date";
-            date.textContent = note.date;
-
-            const topic = document.createElement("div");
-            topic.className = "note-topic";
-            topic.textContent = note.topic;
-
-            const body = document.createElement("div");
-            body.className = "note-body";
-            body.textContent = note.body;
-
-            card.append(date, topic, body);
-            card.onclick = function () { openNote(index); };
-            grid.appendChild(card);
-        });
-    }
-
-    function openNote(index) {
-        const note = notes[index];
-        if (!note) return;
-        editingIndex = index;
-        document.getElementById("noteTopic").value = note.topic;
-        document.getElementById("noteBody").value = note.body;
-        document.getElementById("noteForm").classList.add("open");
-    }
-
-    function addNote() {
-        editingIndex = null;
-        document.getElementById("noteForm").classList.add("open");
-        document.getElementById("noteTopic").focus();
-    }
-
-    function closeForm() {
-        editingIndex = null;
-        document.getElementById("noteForm").classList.remove("open");
-        document.getElementById("noteTopic").value = "";
-        document.getElementById("noteBody").value = "";
-    }
-
-    function saveNote() {
-        const topic = document.getElementById("noteTopic").value.trim();
-        const body = document.getElementById("noteBody").value.trim();
-
-        if (!topic || !body) {
-            alert("Add a topic and a note first.");
-            return;
-        }
-
-        const note = {
-            topic: topic,
-            body: body,
-            date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
-        };
-
-        if (editingIndex !== null) {
-            notes[editingIndex] = note;
-        } else {
-            notes.unshift(note);
-        }
-
-        localStorage.setItem("tuliaNotes", JSON.stringify(notes));
-        closeForm();
-        renderNotes();
-    }
-
-    // ---- resources ----
-    let resources = [];
-    try {
-        resources = JSON.parse(localStorage.getItem("tuliaResources")) || [];
-    } catch (err) {
-        resources = [];
-    }
-
-    function renderResources() {
-        const box = document.getElementById("customResources");
-        box.innerHTML = "";
-
-        resources.forEach(function (res) {
-            const link = document.createElement("a");
-            link.className = "resource-link";
-            link.href = res.url;
-            link.target = "_blank";
-            link.rel = "noopener";
-            link.textContent = res.desc ? res.name + " — " + res.desc : res.name;
-            box.appendChild(link);
-        });
-    }
-
-    function addResource() {
-        document.getElementById("resourceForm").classList.add("open");
-        document.getElementById("resourceName").focus();
-    }
-
-    function closeResourceForm() {
-        document.getElementById("resourceForm").classList.remove("open");
-        ["resourceName", "resourceUrl", "resourceDesc"].forEach(function (id) {
-            document.getElementById(id).value = "";
-        });
-    }
-
-    function saveResource() {
-        const name = document.getElementById("resourceName").value.trim();
-        let url = document.getElementById("resourceUrl").value.trim();
-        const desc = document.getElementById("resourceDesc").value.trim();
-
-        if (!name || !url) {
-            alert("Add a name and a link first.");
-            return;
-        }
-
-        if (!url.startsWith("http://") && !url.startsWith("https://")) {
-            url = "https://" + url;
-        }
-
-        resources.push({ name: name, url: url, desc: desc });
-        localStorage.setItem("tuliaResources", JSON.stringify(resources));
-        closeResourceForm();
-        renderResources();
-    }
-
-         // ---- start everything ----
-    renderTasks();
-    renderNotes();
-    renderResources();
-    generateCalendar();
-
-
-    window.addEventListener("focus", function () {
-        renderTasks();
-        generateCalendar();
     });
 </script>
-
 </body>
 </html>
