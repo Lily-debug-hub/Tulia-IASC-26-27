@@ -104,6 +104,7 @@
             font-size: 24px;
             margin: 0;
             color: #2b1a08;
+            word-break: break-word;
         }
 
         .card-topic {
@@ -143,6 +144,20 @@
         }
 
         .delete-button:hover { background: #f3dede; color: #b03a3a; }
+
+        .empty-note {
+            grid-column: 1 / -1;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 16px;
+            color: #344334;
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border: 2px dashed #dce6d5;
+            border-radius: 20px;
+        }
+
+        .empty-note a { color: #39764b; }
 
         .back-button {
             position: fixed;
@@ -262,6 +277,111 @@
         }
 
         .test-button:hover { opacity: 0.85; }
+
+        .reward-panel {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border: 2px solid #64a470;
+            border-radius: 18px;
+            background: #f4faf1;
+        }
+
+        .reward-emoji {
+            font-size: 56px;
+            line-height: 1;
+        }
+
+        .reward-title {
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 22px;
+            color: #315b35;
+            margin: 10px 0 4px;
+        }
+
+        .reward-text {
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 15px;
+            color: #344334;
+            margin: 0 0 18px;
+        }
+
+        .garden-button {
+            width: 100%;
+            padding: 14px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 16px;
+            color: white;
+            background: #39764b;
+            border: none;
+            border-radius: 13px;
+            cursor: pointer;
+        }
+
+        .garden-button:hover { background: #315b35; }
+
+        .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.chip {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 14px;
+    padding: 9px 18px;
+    border: 2px solid #64a470;
+    border-radius: 20px;
+    background: white;
+    color: #315b35;
+    cursor: pointer;
+}
+
+.chip:hover { background: #eaf3e5; }
+
+.chip.active {
+    background: #39764b;
+    border-color: #39764b;
+    color: white;
+}
+
+.chip-dropdown { position: relative; }
+
+.chip-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 170px;
+    background: white;
+    border: 2px solid #64a470;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(31, 81, 54, 0.14);
+    padding: 6px;
+    z-index: 1005;
+}
+
+.chip-menu.open { display: block; }
+
+.chip-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: #344334;
+    cursor: pointer;
+}
+
+.chip-menu button:hover { background: #eaf3e5; color: #315b35; }
+
     </style>
 </head>
 <body>
@@ -270,12 +390,25 @@
     <button class="back-button" onclick="goBack()">← Go Back</button>
 
     <div class="filter-chips">
-        <button class="chip active" data-subject="all">All</button>
-        <button class="chip" data-subject="maths">Maths</button>
-        <button class="chip" data-subject="history">History</button>
-        <button class="chip" data-subject="science">Science</button>
-        <button class="chip" data-subject="french">French</button>
+    <button class="chip active" data-subject="all">All</button>
+    <button class="chip" data-subject="maths">Maths</button>
+    <button class="chip" data-subject="history">History</button>
+    <button class="chip" data-subject="science">Science</button>
+
+    <div class="chip-dropdown">
+        <button class="chip" id="otherChip">Other ▾</button>
+        <div class="chip-menu" id="otherMenu">
+            <button data-subject="french">French</button>
+            <button data-subject="english">English</button>
+            <button data-subject="geography">Geography</button>
+            <button data-subject="art">Art</button>
+              <button data-subject="ins">INS</button>
+            <button data-subject="ems">EMS</button>
+            <button data-subject="life Skills">Life Skills</button>
+        </div>
     </div>
+</div>
+
 
     <div class="session-grid"></div>
 
@@ -299,10 +432,18 @@
         <p class="timer-status" id="timerStatus">Pick a card to begin</p>
 
         <button class="test-button" onclick="testChest()">🎁 Test chest (10 sec)</button>
+
+        <div id="rewardPanel" class="reward-panel">
+            <div id="rewardEmoji" class="reward-emoji">🌱</div>
+            <h3 id="rewardTitle" class="reward-title"></h3>
+            <p id="rewardText" class="reward-text"></p>
+            <button class="garden-button" onclick="window.location.href='garden.html'">
+                Go to my garden →
+            </button>
+        </div>
     </div>
 
     <script>
-
         function goBack() {
             if (window.history.length > 1) {
                 window.history.back();
@@ -317,6 +458,7 @@
         const customInput = document.getElementById("customMinutes");
         const statusText = document.getElementById("timerStatus");
         const grid = document.querySelector(".session-grid");
+        const rewardPanel = document.getElementById("rewardPanel");
 
         let totalSeconds = 25 * 60;
         let secondsLeft = totalSeconds;
@@ -325,6 +467,42 @@
         let activeTaskId = null;
         let activeTaskName = null;
 
+        // ---- READ TASKS FROM ANY SHAPE ADD-TASK SAVED THEM IN ----
+        function loadTasks() {
+            let raw = localStorage.getItem("tuliaTasks");
+
+            if (!raw) {
+                // try the other keys the app might have used
+                const alt = ["tasks", "tulia_tasks", "tuliaTasks_v2", "tuliaTask"];
+                for (const key of alt) {
+                    if (localStorage.getItem(key)) { raw = localStorage.getItem(key); break; }
+                }
+            }
+
+            let parsed = [];
+            try { parsed = JSON.parse(raw || "[]"); } catch (e) { parsed = []; }
+            if (!Array.isArray(parsed)) parsed = [];
+
+            return parsed.map((t, i) => {
+                const name = String(
+                    t.title || t.name || t.task || t.text || t.label || t.taskName || ""
+                ).trim();
+
+                return {
+                    id: t.id !== undefined && t.id !== null ? t.id : "t" + i,
+                    name: name,
+                    subject: String(t.subject || t.category || t.tag || "").trim(),
+                    minutes: Number(t.minutes || t.duration || t.time || 25) || 25
+                };
+            }).filter(t => t.name !== "");
+        }
+
+        function saveTasks(tasks) {
+            localStorage.setItem("tuliaTasks", JSON.stringify(
+                tasks.map(t => ({ id: t.id, title: t.name, subject: t.subject, minutes: t.minutes }))
+            ));
+        }
+
         function updateDisplay() {
             const minutes = Math.floor(secondsLeft / 60);
             const seconds = secondsLeft % 60;
@@ -332,21 +510,36 @@
                 String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
         }
 
+        function hideReward() {
+            rewardPanel.style.display = "none";
+        }
+
         function awardChest(minutes) {
             const result = awardPlant(minutes);
 
-            if (result.type === 'plant') {
-                alert('You found a ' + result.plant.name + '! ' + result.plant.emoji);
+            const emoji = document.getElementById("rewardEmoji");
+            const titleEl = document.getElementById("rewardTitle");
+            const textEl = document.getElementById("rewardText");
+
+            if (result.type === "plant") {
+                emoji.textContent = result.plant.emoji;
+                titleEl.textContent = "You found a " + result.plant.name + "!";
+                textEl.textContent = "It's waiting in your garden.";
             } else {
-                alert('You already have that one — ' + result.amount + ' seeds!');
+                emoji.textContent = "🌰";
+                titleEl.textContent = "You already have that one";
+                textEl.textContent = "+" + result.amount + " seeds added to your total.";
             }
+
+            rewardPanel.style.display = "block";
+            rewardPanel.scrollIntoView({ behavior: "smooth", block: "center" });
         }
 
         function finishSession() {
             const minutes = Math.round(totalSeconds / 60);
 
             if (minutes < 25) {
-                statusText.textContent = 'Nice work — study 25 minutes to earn a chest.';
+                statusText.textContent = "Nice work — study 25 minutes to earn a chest.";
                 return;
             }
 
@@ -357,22 +550,17 @@
         function completeActiveTask() {
             if (!activeTaskId && !activeTaskName) return;
 
-            let tasks = JSON.parse(localStorage.getItem('tuliaTasks') || '[]');
+            const tasks = loadTasks().filter(t =>
+                activeTaskId ? String(t.id) !== String(activeTaskId) : t.name !== activeTaskName
+            );
 
-            if (activeTaskId && activeTaskId !== 'undefined') {
-                tasks = tasks.filter(task => String(task.id) !== String(activeTaskId));
-            } else if (activeTaskName) {
-                const index = tasks.findIndex(task => (task.title || task.name) === activeTaskName);
-                if (index !== -1) tasks.splice(index, 1);
-            }
+            saveTasks(tasks);
 
-            localStorage.setItem('tuliaTasks', JSON.stringify(tasks));
-
-            document.querySelectorAll('.session-card').forEach(card => {
+            document.querySelectorAll(".session-card").forEach(card => {
                 if (card.dataset.name === activeTaskName) card.remove();
             });
 
-            statusText.textContent = (activeTaskName || 'Task') + ' complete ✓';
+            statusText.textContent = (activeTaskName || "Task") + " complete ✓";
 
             activeTaskId = null;
             activeTaskName = null;
@@ -381,6 +569,7 @@
         // ---- TEST MODE ----
         function testChest() {
             stopTimer();
+            hideReward();
             timerDisplay.textContent = "10";
             secondsLeft = 10;
             isRunning = true;
@@ -400,6 +589,7 @@
         }
 
         function startTimer() {
+            hideReward();
             isRunning = true;
             startPauseButton.textContent = "Pause";
             timerInterval = setInterval(function () {
@@ -439,7 +629,7 @@
             });
         });
 
-        document.getElementById('setCustom').addEventListener('click', function () {
+        document.getElementById("setCustom").addEventListener("click", function () {
             let mins = Math.round(Number(customInput.value));
 
             if (isNaN(mins) || mins < 0) mins = 0;
@@ -451,93 +641,135 @@
             totalSeconds = mins * 60;
             secondsLeft = totalSeconds;
             updateDisplay();
-            statusText.textContent = mins + ' min session';
+            statusText.textContent = mins + " min session";
         });
 
         updateDisplay();
 
         // ---- BUILD THE CARDS ----
-        const tasks = JSON.parse(localStorage.getItem('tuliaTasks') || '[]');
+        function renderCards() {
+            grid.innerHTML = "";
+            const tasks = loadTasks();
 
-        tasks.forEach(task => {
-            const card = document.createElement('div');
-            card.className = 'session-card';
-            card.dataset.subject = (task.subject || 'other').toLowerCase();
-            card.dataset.name = task.title || task.name || 'Untitled';
+            if (tasks.length === 0) {
+                grid.innerHTML =
+                    '<div class="empty-note">No tasks yet — <a href="addtask.html">add one</a> and it shows up here.</div>';
+                return;
+            }
 
-            const mins = Number(task.minutes) || 25;
+            tasks.forEach(task => {
+                const card = document.createElement("div");
+                card.className = "session-card";
+                card.dataset.subject = task.subject.toLowerCase();
+                card.dataset.name = task.name;
+                card.dataset.id = String(task.id);
 
-            card.innerHTML = `
-                <div class="card-top">
-                    <span class="card-icon">🌿</span>
-                    <h3>${card.dataset.name}</h3>
-                    <button class="delete-button" data-id="${task.id}">✕</button>
-                </div>
-                <p class="card-topic">${task.subject || 'No subject'}</p>
-                <div class="card-tags">
-                    <span class="card-minutes" data-minutes="${mins}">${mins} min</span>
-                    <span>Focus</span>
-                </div>
-            `;
+                card.innerHTML = `
+                    <div class="card-top">
+                        <span class="card-icon">🌿</span>
+                        <h3></h3>
+                        <button class="delete-button" data-id="${task.id}">✕</button>
+                    </div>
+                    <p class="card-topic"></p>
+                    <div class="card-tags">
+                        <span class="card-minutes" data-minutes="${task.minutes}">${task.minutes} min</span>
+                        <span>Focus</span>
+                    </div>
+                `;
 
-            grid.appendChild(card);
+                card.querySelector("h3").textContent = task.name;
+                card.querySelector(".card-topic").textContent = task.subject || "No subject";
+
+                grid.appendChild(card);
+            });
+        }
+
+        renderCards();
+
+        const otherChip = document.getElementById("otherChip");
+const otherMenu = document.getElementById("otherMenu");
+
+otherChip.addEventListener("click", function (e) {
+    e.stopPropagation();
+    otherMenu.classList.toggle("open");
+});
+
+document.addEventListener("click", function () {
+    otherMenu.classList.remove("open");
+});
+
+// every subject button, including the ones inside the menu
+document.querySelectorAll("[data-subject]").forEach(function (button) {
+    button.addEventListener("click", function () {
+        document.querySelectorAll(".chip").forEach(function (c) {
+            c.classList.remove("active");
         });
+        otherChip.classList.add("active");
+
+        const subject = this.dataset.subject;
+        otherMenu.classList.remove("open");
+
+        if (subject === "all") {
+            document.querySelector('.chip[data-subject="all"]').classList.add("active");
+            otherChip.classList.remove("active");
+        }
+
+        filterSessions(subject);   // your existing filter function
+    });
+});
 
         // ---- ONE CLICK HANDLER FOR THE WHOLE GRID ----
-        grid.addEventListener('click', (e) => {
-            const card = e.target.closest('.session-card');
+        grid.addEventListener("click", (e) => {
+            const card = e.target.closest(".session-card");
             if (!card) return;
 
             // Delete button
-            if (e.target.closest('.delete-button')) {
-                const button = e.target.closest('.delete-button');
-                const id = button.dataset.id;
+            if (e.target.closest(".delete-button")) {
+                const id = card.dataset.id;
                 const name = card.dataset.name;
 
-                let tasks = JSON.parse(localStorage.getItem('tuliaTasks') || '[]');
+                const tasks = loadTasks().filter(t =>
+                    id && id !== "undefined" ? String(t.id) !== id : t.name !== name
+                );
 
-                if (id && id !== 'undefined') {
-                    tasks = tasks.filter(task => String(task.id) !== id);
-                } else {
-                    const index = tasks.findIndex(task => (task.title || task.name) === name);
-                    if (index !== -1) tasks.splice(index, 1);
-                }
-
-                localStorage.setItem('tuliaTasks', JSON.stringify(tasks));
+                saveTasks(tasks);
                 card.remove();
+
+                if (grid.querySelectorAll(".session-card").length === 0) renderCards();
                 return;
             }
 
             // Select card for the timer
-            const mins = Number(card.querySelector('.card-minutes').dataset.minutes);
+            const mins = Number(card.querySelector(".card-minutes").dataset.minutes);
             const name = card.dataset.name;
 
-            activeTaskId = card.querySelector('.delete-button').dataset.id;
+            activeTaskId = card.dataset.id;
             activeTaskName = name;
 
             stopTimer();
-            modeButtons.forEach(b => b.classList.toggle('active', Number(b.dataset.minutes) === mins));
+            hideReward();
+            modeButtons.forEach(b => b.classList.toggle("active", Number(b.dataset.minutes) === mins));
             totalSeconds = mins * 60;
             secondsLeft = totalSeconds;
             updateDisplay();
 
             customInput.value = mins;
-            document.querySelectorAll('.session-card').forEach(c => c.classList.remove('selected'));
-            card.classList.add('selected');
-            statusText.textContent = name + ' · ' + mins + ' min';
-            document.querySelector('.timer-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.querySelectorAll(".session-card").forEach(c => c.classList.remove("selected"));
+            card.classList.add("selected");
+            statusText.textContent = name + " · " + mins + " min";
+            document.querySelector(".timer-panel").scrollIntoView({ behavior: "smooth", block: "center" });
         });
 
         // ---- FILTER CHIPS ----
-        document.querySelectorAll('.chip').forEach(chip => {
-            chip.addEventListener('click', () => {
-                document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-                chip.classList.add('active');
+        document.querySelectorAll(".chip").forEach(chip => {
+            chip.addEventListener("click", () => {
+                document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+                chip.classList.add("active");
 
                 const subject = chip.dataset.subject;
-                document.querySelectorAll('.session-card').forEach(card => {
+                document.querySelectorAll(".session-card").forEach(card => {
                     card.style.display =
-                        (subject === 'all' || card.dataset.subject === subject) ? '' : 'none';
+                        (subject === "all" || card.dataset.subject === subject) ? "" : "none";
                 });
             });
         });
