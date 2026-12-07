@@ -962,7 +962,7 @@
     </div>
 
 <script>
-    // ---- sidebar ----
+    // ================= SIDEBAR =================
     const sidebar = document.getElementById("sidebar");
     document.getElementById("menuButton").addEventListener("click", function () {
         sidebar.classList.add("open");
@@ -971,12 +971,13 @@
         sidebar.classList.remove("open");
     });
 
-    // ---- page switching ----
+    // ================= PAGE SWITCHING =================
     function showPage(id) {
         document.querySelectorAll(".page-section").forEach(function (section) {
             section.classList.remove("active");
         });
-        document.getElementById(id).classList.add("active");
+        const target = document.getElementById(id);
+        if (target) target.classList.add("active");
 
         document.querySelectorAll(".nav-link").forEach(function (link) {
             link.classList.remove("active");
@@ -987,40 +988,66 @@
         sidebar.classList.remove("open");
     }
 
-    // ---- calendar link: stay on Home, scroll to the card ----
     function scrollToCalendar() {
         showPage("home");
-        document.getElementById("calendarCard").scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+        const card = document.getElementById("calendarCard");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    // ---- tasks link ----
     function scrollToTasks() {
         showPage("home");
-        document.getElementById("tasksCard").scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+        const card = document.getElementById("tasksCard");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    window.addEventListener("load", function () {
-        const hash = window.location.hash.replace("#", "");
-        if (hash === "calendarCard" || hash === "tasksCard") {
-            showPage("home");
-            document.getElementById(hash).scrollIntoView({ block: "center" });
-        } else if (hash && document.getElementById(hash)) {
-            showPage(hash);
+    // ================= SAFE STORAGE HELPERS =================
+    // Every read is guarded: if localStorage holds junk (a string, an array,
+    // a broken JSON string), we fall back to a clean default instead of crashing.
+    function readJSON(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            if (parsed === null || typeof parsed !== "object") return fallback;
+            if (Array.isArray(fallback) && !Array.isArray(parsed)) return fallback;
+            if (!Array.isArray(fallback) && Array.isArray(parsed)) return fallback;
+            return parsed;
+        } catch (e) {
+            return fallback;
         }
-    });
+    }
 
-    // ---- calendar ----
+    function writeJSON(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+            console.warn("Could not save to localStorage:", key, e);
+        }
+    }
+
+    // ================= CALENDAR =================
     const monthYear = document.getElementById("monthYear");
     const calendarGrid = document.getElementById("calendarGrid");
     let currentDate = new Date();
+    let selectedDateKey = null;
+
+    function dateKey(year, month, day) {
+        const m = String(month + 1).padStart(2, "0");
+        const d = String(day).padStart(2, "0");
+        return year + "-" + m + "-" + d;
+    }
+
+    function getEvents() {
+        return readJSON("tuliaEvents", {});
+    }
+
+    function setEvents(events) {
+        writeJSON("tuliaEvents", events);
+    }
 
     function generateCalendar() {
+        if (!calendarGrid || !monthYear) return;
+
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
 
@@ -1052,320 +1079,467 @@
         const isThisMonth =
             today.getFullYear() === year && today.getMonth() === month;
 
+        // Read events ONCE per render, not once per day cell.
+        const events = getEvents();
+
         for (let day = 1; day <= daysInMonth; day++) {
             const dayCell = document.createElement("div");
-            dayCell.textContent = day;
             dayCell.classList.add("calendar-day");
-            dayCell.dataset.date = year + "-" +
-                String(month + 1).padStart(2, "0") + "-" +
-                String(day).padStart(2, "0");
+            dayCell.textContent = day;
 
-                       if (isThisMonth && day === today.getDate()) {
+            if (isThisMonth && day === today.getDate()) {
                 dayCell.classList.add("today");
             }
 
-
-            if (getEventsForDate(dayCell.dataset.date).length > 0) {
+            const key = dateKey(year, month, day);
+            if (Array.isArray(events[key]) && events[key].length > 0) {
                 dayCell.classList.add("has-event");
             }
 
             dayCell.addEventListener("click", function () {
-                openEventForm(dayCell.dataset.date);
+                openEventForm(key);
             });
 
             calendarGrid.appendChild(dayCell);
         }
     }
 
-    document.getElementById("prevMonth").addEventListener("click", function () {
-        currentDate.setMonth(currentDate.getMonth() - 1);
-        generateCalendar();
-    });
-
-    document.getElementById("nextMonth").addEventListener("click", function () {
-        currentDate.setMonth(currentDate.getMonth() + 1);
-        generateCalendar();
-    });
-
-    // ---- events storage ----
-    function getEvents() {
-        return JSON.parse(localStorage.getItem("tuliaEvents") || "[]");
-    }
-
-    function saveEvents(events) {
-        localStorage.setItem("tuliaEvents", JSON.stringify(events));
-    }
-
-function getEventsForDate(key) {
-    return getEvents().filter(function (e) { return e.date === key; });
-}
-
-
-
-
-    let selectedDate = null;
-
-    function openEventForm(date) {
-        selectedDate = date;
+    function openEventForm(key) {
+        selectedDateKey = key;
         const form = document.getElementById("eventForm");
-        document.getElementById("eventFormTitle").textContent = "Add event — " + date;
-        document.getElementById("eventTitle").value = "";
-        document.getElementById("eventTime").value = "";
-        form.classList.add("open");
-        document.getElementById("eventTitle").focus();
+        const title = document.getElementById("eventFormTitle");
+        if (title) title.textContent = "Add event — " + key;
+        const titleInput = document.getElementById("eventTitle");
+        const timeInput = document.getElementById("eventTime");
+        if (titleInput) titleInput.value = "";
+        if (timeInput) timeInput.value = "";
+        if (form) form.classList.add("open");
+        if (titleInput) titleInput.focus();
     }
 
     function closeEventForm() {
-        document.getElementById("eventForm").classList.remove("open");
-        selectedDate = null;
+        const form = document.getElementById("eventForm");
+        if (form) form.classList.remove("open");
+        selectedDateKey = null;
     }
 
     function saveEvent() {
-        const title = document.getElementById("eventTitle").value.trim();
-        const time = document.getElementById("eventTime").value;
-        if (!title || !selectedDate) return;
+        if (!selectedDateKey) return;
+
+        const titleInput = document.getElementById("eventTitle");
+        const timeInput = document.getElementById("eventTime");
+        if (!titleInput) return;
+
+        const title = titleInput.value.trim();
+        if (!title) {
+            titleInput.focus();
+            return;
+        }
 
         const events = getEvents();
-        events.push({ id: Date.now(), date: selectedDate, title: title, time: time });
-        saveEvents(events);
+        if (!Array.isArray(events[selectedDateKey])) events[selectedDateKey] = [];
 
+        events[selectedDateKey].push({
+            title: title,
+            time: timeInput ? timeInput.value || "" : ""
+        });
+
+        setEvents(events);
         closeEventForm();
         generateCalendar();
         renderEvents();
     }
 
-    function deleteEvent(id) {
-        saveEvents(getEvents().filter(function (e) { return e.id !== id; }));
+    function deleteEvent(key, index) {
+        const events = getEvents();
+        if (!Array.isArray(events[key])) return;
+
+        events[key].splice(index, 1);
+        if (events[key].length === 0) delete events[key];
+
+        setEvents(events);
         generateCalendar();
         renderEvents();
     }
 
     function renderEvents() {
         const list = document.getElementById("eventList");
+        if (!list) return;
         list.innerHTML = "";
 
-        const todayStr = new Date().toISOString().slice(0, 10);
-        const upcoming = getEvents()
-            .filter(function (e) { return e.date >= todayStr; })
-            .sort(function (a, b) {
-                return (a.date + a.time).localeCompare(b.date + b.time);
+        const events = getEvents();
+        const keys = Object.keys(events).sort();
+
+        if (keys.length === 0) {
+            const empty = document.createElement("p");
+            empty.textContent = "No events yet — tap a day to add one.";
+            empty.style.fontSize = "14px";
+            empty.style.color = "#7b8577";
+            list.appendChild(empty);
+            return;
+        }
+
+        keys.forEach(function (key) {
+            if (!Array.isArray(events[key])) return;
+            events[key].forEach(function (event, index) {
+                const item = document.createElement("div");
+                item.classList.add("event-item");
+
+                const label = document.createElement("span");
+                label.textContent =
+                    key + (event.time ? " · " + event.time : "") + " — " + event.title;
+
+                const del = document.createElement("button");
+                del.textContent = "×";
+                del.title = "Delete event";
+                del.addEventListener("click", function () {
+                    deleteEvent(key, index);
+                });
+
+                item.appendChild(label);
+                item.appendChild(del);
+                list.appendChild(item);
+            });
+        });
+    }
+
+    const prevMonthBtn = document.getElementById("prevMonth");
+    const nextMonthBtn = document.getElementById("nextMonth");
+    if (prevMonthBtn) {
+        prevMonthBtn.addEventListener("click", function () {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            generateCalendar();
+        });
+    }
+    if (nextMonthBtn) {
+        nextMonthBtn.addEventListener("click", function () {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            generateCalendar();
+        });
+    }
+
+    // ================= TASKS =================
+    function getTasks() {
+        return readJSON("tuliaTasks", []);
+    }
+
+    function setTasks(tasks) {
+        writeJSON("tuliaTasks", tasks);
+    }
+
+    function taskLabel(task) {
+        return task.name || task.title || task.task || task.text || "Untitled task";
+    }
+
+    function renderTasks() {
+        const list = document.getElementById("taskList");
+        if (!list) return;
+        list.innerHTML = "";
+
+        const tasks = getTasks();
+
+        if (tasks.length === 0) {
+            const empty = document.createElement("p");
+            empty.textContent = "No tasks yet. Add one to get started.";
+            empty.style.fontSize = "14px";
+            empty.style.color = "#7b8577";
+            list.appendChild(empty);
+        }
+
+        tasks.forEach(function (task, index) {
+            const row = document.createElement("div");
+            row.classList.add("task-row");
+
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = !!task.done;
+            box.addEventListener("change", function () {
+                const all = getTasks();
+                if (all[index]) all[index].done = box.checked;
+                setTasks(all);
+                updateProgress();
             });
 
-        if (upcoming.length === 0) return;
-
-        upcoming.forEach(function (event) {
-            const item = document.createElement("div");
-            item.classList.add("event-item");
-
             const label = document.createElement("span");
-            label.textContent = event.date + (event.time ? " · " + event.time : "") + " — " + event.title;
+            label.textContent = taskLabel(task);
 
-            const del = document.createElement("button");
-            del.textContent = "×";
-            del.title = "Delete event";
-            del.addEventListener("click", function () { deleteEvent(event.id); });
+            if (task.subject) {
+                const subject = document.createElement("span");
+                subject.classList.add("task-subject");
+                subject.textContent = "· " + task.subject;
+                label.appendChild(subject);
+            }
 
-            item.appendChild(label);
-            item.appendChild(del);
-            list.appendChild(item);
+            row.appendChild(box);
+            row.appendChild(label);
+            list.appendChild(row);
+        });
+
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const tasks = getTasks();
+        const total = tasks.length;
+        const done = tasks.filter(function (t) {
+            return t.done;
+        }).length;
+
+        const count = document.getElementById("progressCount");
+        if (count) count.textContent = done + "/" + total;
+
+        const fill = document.querySelector(".progress-fill");
+        if (fill) {
+            fill.style.width = total === 0 ? "0%" : (done / total) * 100 + "%";
+        }
+    }
+
+    const addTaskButton = document.getElementById("addTaskButton");
+    if (addTaskButton) {
+        addTaskButton.addEventListener("click", function () {
+            window.location.href = "addtask.html";
         });
     }
 
-    generateCalendar();
-    renderEvents();
-
-    // ---- tasks ----
-    function getTasks() {
-        return JSON.parse(localStorage.getItem("tuliaTasks") || "[]");
-    }
-
-    function saveTasks(tasks) {
-        localStorage.setItem("tuliaTasks", JSON.stringify(tasks));
-    }
-
-function renderTasks() {
-    const list = document.getElementById("taskList");
-    const tasks = getTasks();
-    list.innerHTML = "";
-
-    tasks.forEach(function (task, index) {
-        // accept whatever key addtask.html used
-        const name = task.text || task.title || task.name || task.task || "";
-
-        const row = document.createElement("div");
-        row.classList.add("task-row");
-
-        const box = document.createElement("input");
-        box.type = "checkbox";
-        box.checked = !!task.done;
-        box.addEventListener("change", function () {
-            const all = getTasks();
-            all[index].done = box.checked;
-            saveTasks(all);
-            renderTasks();
-        });
-
-        const label = document.createElement("span");
-        label.textContent = name;
-        if (task.done) label.style.textDecoration = "line-through";
-
-        row.appendChild(box);
-        row.appendChild(label);
-        list.appendChild(row);
-    });
-
-    const done = tasks.filter(function (t) { return t.done; }).length;
-    document.getElementById("progressCount").textContent = done + "/" + tasks.length;
-    const pct = tasks.length ? (done / tasks.length) * 100 : 0;
-    document.querySelector(".progress-fill").style.width = pct + "%";
-}
-
-
-  document.getElementById("addTaskButton").addEventListener("click", function () {
-    window.location.href = "addtask.html";
-});
-
-
-    renderTasks();
-
-    // ---- notes ----
+    // ================= NOTES =================
     function getNotes() {
-        return JSON.parse(localStorage.getItem("tuliaNotes") || "[]");
+        return readJSON("tuliaNotes", []);
     }
 
-    function saveNotes(notes) {
-        localStorage.setItem("tuliaNotes", JSON.stringify(notes));
-    }
-
-    function addNote() {
-        document.getElementById("noteForm").classList.add("open");
-        document.getElementById("noteTopic").value = "";
-        document.getElementById("noteBody").value = "";
-        document.getElementById("noteTopic").focus();
-    }
-
-    function closeForm() {
-        document.getElementById("noteForm").classList.remove("open");
-    }
-
-    function saveNote() {
-        const topic = document.getElementById("noteTopic").value.trim();
-        const body = document.getElementById("noteBody").value.trim();
-        if (!topic && !body) return;
-
-        const notes = getNotes();
-        notes.unshift({
-            id: Date.now(),
-            topic: topic || "Untitled",
-            body: body,
-            date: new Date().toLocaleDateString("en-GB", {
-                day: "numeric", month: "short", year: "numeric"
-            })
-        });
-        saveNotes(notes);
-        closeForm();
-        renderNotes();
-    }
-
-    function deleteNote(id) {
-        if (!confirm("Delete this note?")) return;
-        saveNotes(getNotes().filter(function (n) { return n.id !== id; }));
-        renderNotes();
+    function setNotes(notes) {
+        writeJSON("tuliaNotes", notes);
     }
 
     function renderNotes() {
         const grid = document.getElementById("notesGrid");
+        if (!grid) return;
         grid.innerHTML = "";
 
-        getNotes().forEach(function (note) {
+        const notes = getNotes();
+
+        if (notes.length === 0) {
+            const empty = document.createElement("p");
+            empty.textContent = "No notes yet. Tap + to write one.";
+            empty.style.fontSize = "14px";
+            empty.style.color = "#7b8577";
+            grid.appendChild(empty);
+            return;
+        }
+
+        notes.forEach(function (note, index) {
             const card = document.createElement("div");
             card.classList.add("note-card");
-            card.innerHTML =
-                '<div class="note-date">' + note.date + '</div>' +
-                '<div class="note-topic"></div>' +
-                '<div class="note-body"></div>';
-            card.querySelector(".note-topic").textContent = note.topic;
-            card.querySelector(".note-body").textContent = note.body;
 
-            card.addEventListener("dblclick", function () { deleteNote(note.id); });
+            const date = document.createElement("div");
+            date.classList.add("note-date");
+            date.textContent = note.date || "";
+
+            const topic = document.createElement("div");
+            topic.classList.add("note-topic");
+            topic.textContent = note.topic || "Untitled";
+
+            const body = document.createElement("div");
+            body.classList.add("note-body");
+            body.textContent = note.body || "";
+
+            const del = document.createElement("button");
+            del.classList.add("note-delete");
+            del.textContent = "×";
+            del.title = "Delete note";
+            del.addEventListener("click", function (e) {
+                e.stopPropagation();
+                const all = getNotes();
+                all.splice(index, 1);
+                setNotes(all);
+                renderNotes();
+            });
+
+            card.appendChild(date);
+            card.appendChild(topic);
+            card.appendChild(body);
+            card.appendChild(del);
             grid.appendChild(card);
         });
     }
 
-    renderNotes();
-
-    // ---- resources ----
-    function getResources() {
-        return JSON.parse(localStorage.getItem("tuliaResources") || "[]");
+    function addNote() {
+        const form = document.getElementById("noteForm");
+        const topic = document.getElementById("noteTopic");
+        const body = document.getElementById("noteBody");
+        if (form) form.classList.add("open");
+        if (topic) { topic.value = ""; topic.focus(); }
+        if (body) body.value = "";
     }
 
-    function saveResources(list) {
-        localStorage.setItem("tuliaResources", JSON.stringify(list));
+    function closeForm() {
+        const form = document.getElementById("noteForm");
+        if (form) form.classList.remove("open");
+    }
+
+    function saveNote() {
+        const topicInput = document.getElementById("noteTopic");
+        const bodyInput = document.getElementById("noteBody");
+        if (!topicInput || !bodyInput) return;
+
+        const topic = topicInput.value.trim();
+        const body = bodyInput.value.trim();
+
+        if (!topic && !body) {
+            topicInput.focus();
+            return;
+        }
+
+        const notes = getNotes();
+        notes.unshift({
+            topic: topic || "Untitled",
+            body: body,
+            date: new Date().toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            })
+        });
+
+        setNotes(notes);
+        closeForm();
+        renderNotes();
+    }
+
+    // ================= RESOURCES =================
+    function getResources() {
+        return readJSON("tuliaResources", []);
+    }
+
+    function setResources(resources) {
+        writeJSON("tuliaResources", resources);
+    }
+
+    function renderResources() {
+        const container = document.getElementById("customResources");
+        if (!container) return;
+        container.innerHTML = "";
+
+        getResources().forEach(function (res, index) {
+            const link = document.createElement("a");
+            link.classList.add("resource-link");
+            link.href = res.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = res.name + (res.desc ? " — " + res.desc : "");
+
+            const del = document.createElement("button");
+            del.textContent = "×";
+            del.style.border = "none";
+            del.style.background = "none";
+            del.style.cursor = "pointer";
+            del.style.color = "#7b8577";
+            del.style.fontSize = "18px";
+            del.style.marginLeft = "10px";
+            del.addEventListener("click", function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const all = getResources();
+                all.splice(index, 1);
+                setResources(all);
+                renderResources();
+            });
+
+            link.appendChild(del);
+            container.appendChild(link);
+        });
     }
 
     function addResource() {
-        document.getElementById("resourceForm").classList.add("open");
+        const form = document.getElementById("resourceForm");
+        const name = document.getElementById("resourceName");
+        const url = document.getElementById("resourceUrl");
+        const desc = document.getElementById("resourceDesc");
+        if (form) form.classList.add("open");
+        if (name) { name.value = ""; name.focus(); }
+        if (url) url.value = "";
+        if (desc) desc.value = "";
     }
 
     function closeResourceForm() {
-        document.getElementById("resourceForm").classList.remove("open");
+        const form = document.getElementById("resourceForm");
+        if (form) form.classList.remove("open");
     }
 
     function saveResource() {
-        const name = document.getElementById("resourceName").value.trim();
-        let url = document.getElementById("resourceUrl").value.trim();
-        const desc = document.getElementById("resourceDesc").value.trim();
-        if (!name || !url) return;
-        if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+        const nameInput = document.getElementById("resourceName");
+        const urlInput = document.getElementById("resourceUrl");
+        const descInput = document.getElementById("resourceDesc");
+        if (!nameInput || !urlInput) return;
 
-        const list = getResources();
-        list.push({ id: Date.now(), name: name, url: url, desc: desc });
-        saveResources(list);
+        const name = nameInput.value.trim();
+        let url = urlInput.value.trim();
+
+        if (!name || !url) {
+            (!name ? nameInput : urlInput).focus();
+            return;
+        }
+
+        if (!/^https?:\/\//i.test(url)) {
+            url = "https://" + url;
+        }
+
+        const resources = getResources();
+        resources.push({
+            name: name,
+            url: url,
+            desc: descInput ? descInput.value.trim() : ""
+        });
+
+        setResources(resources);
         closeResourceForm();
         renderResources();
     }
 
-    function renderResources() {
-        const box = document.getElementById("customResources");
-        box.innerHTML = "";
+    // ================= TOP BUTTONS =================
+    const profileBtn = document.getElementById("profilebutton");
+    const gardenBtn = document.getElementById("gardenbutton");
+    const startBtn = document.getElementById("startSessionButton");
+    const aiBtn = document.getElementById("openAIButton");
 
-        getResources().forEach(function (r) {
-            const link = document.createElement("a");
-            link.classList.add("resource-link");
-            link.href = r.url;
-            link.target = "_blank";
-            link.rel = "noopener";
-            link.textContent = r.name + (r.desc ? " — " + r.desc : "");
-            box.appendChild(link);
-        });
-    }
-
-    renderResources();
-
-    // ---- top buttons ----
-    document.getElementById("gardenbutton").addEventListener("click", function () {
-        window.location.href = "garden.html";
-    });
-
-    document.getElementById("profilebutton").addEventListener("click", function () {
+    if (profileBtn) profileBtn.addEventListener("click", function () {
         window.location.href = "profile.html";
     });
-
-    document.getElementById("startSessionButton").addEventListener("click", function () {
+    if (gardenBtn) gardenBtn.addEventListener("click", function () {
+        window.location.href = "garden.html";
+    });
+    if (startBtn) startBtn.addEventListener("click", function () {
         window.location.href = "sessions.html";
     });
-
-    document.getElementById("openAIButton").addEventListener("click", function () {
+    if (aiBtn) aiBtn.addEventListener("click", function () {
         alert("Tulia AI is coming soon.");
     });
 
-    // ---- refresh events when returning to the tab ----
-    document.addEventListener("visibilitychange", function () {
-        if (!document.hidden) {
-            generateCalendar();
-            renderEvents();
+    // ================= STARTUP =================
+    // Everything runs inside init(), fired once the DOM is ready.
+    function init() {
+        const hash = window.location.hash.replace("#", "");
+        if (hash === "calendarCard" || hash === "tasksCard") {
+            showPage("home");
+            const el = document.getElementById(hash);
+            if (el) el.scrollIntoView({ block: "center" });
+        } else if (hash && document.getElementById(hash)) {
+            showPage(hash);
         }
-    });
+
+        generateCalendar();
+        renderEvents();
+        renderTasks();
+        renderNotes();
+        renderResources();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
 </script>
+
+
 </body>
 </html>
