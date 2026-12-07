@@ -999,7 +999,9 @@
         document.querySelectorAll(".page-section").forEach(function (section) {
             section.classList.remove("active");
         });
-        document.getElementById(id).classList.add("active");
+        const target = document.getElementById(id);
+        if (!target) return;
+        target.classList.add("active");
 
         document.querySelectorAll(".nav-link").forEach(function (link) {
             link.classList.remove("active");
@@ -1010,100 +1012,30 @@
         sidebar.classList.remove("open");
     }
 
-    // ---- calendar link: stay on Home, scroll to the card ----
     function scrollToCalendar() {
         showPage("home");
-        document.getElementById("calendarCard").scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+        const card = document.getElementById("calendarCard");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    // ---- tasks link ----
     function scrollToTasks() {
         showPage("home");
-        document.getElementById("tasksCard").scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+        const card = document.getElementById("tasksCard");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-
-    window.addEventListener("load", function () {
-        const hash = window.location.hash.replace("#", "");
-        if (hash === "calendarCard" || hash === "tasksCard") {
-            showPage("home");
-            document.getElementById(hash).scrollIntoView({ block: "center" });
-        } else if (hash && document.getElementById(hash)) {
-            showPage(hash);
-        }
-    });
 
     // ---- calendar ----
     const monthYear = document.getElementById("monthYear");
     const calendarGrid = document.getElementById("calendarGrid");
     let currentDate = new Date();
+    let selectedKey = null;
 
-    function generateCalendar() {
-        const year = currentDate.getFullYear();
-        const month = currentDate.getMonth();
-
-        monthYear.textContent = currentDate.toLocaleDateString("en", {
-            month: "long",
-            year: "numeric"
-        });
-
-        calendarGrid.innerHTML = "";
-
-        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (day) {
-            const heading = document.createElement("div");
-            heading.textContent = day;
-            heading.classList.add("weekday");
-            calendarGrid.appendChild(heading);
-        });
-
-        const firstDay = new Date(year, month, 1).getDay();
-        const offset = (firstDay + 6) % 7;
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        for (let i = 0; i < offset; i++) {
-            const emptyDay = document.createElement("div");
-            emptyDay.classList.add("empty-day");
-            calendarGrid.appendChild(emptyDay);
-        }
-
-             const today = new Date();
-        const isThisMonth =
-            today.getFullYear() === year && today.getMonth() === month;
-
-        for (let day = 1; day <= daysInMonth; day++) {
-            const dayCell = document.createElement("div");
-            dayCell.classList.add("calendar-day");
-            dayCell.textContent = day;
-
-            if (isThisMonth && day === today.getDate()) {
-                dayCell.classList.add("today");
-            }
-
-            const key = dateKey(year, month, day);
-            const events = getEvents();
-            if (events[key] && events[key].length > 0) {
-                dayCell.classList.add("has-event");
-            }
-
-            dayCell.addEventListener("click", function () {
-                openEventForm(key);
-            });
-
-            calendarGrid.appendChild(dayCell);
-        }
-    }
-
-    // ---- events storage ----
     function dateKey(year, month, day) {
         const m = String(month + 1).padStart(2, "0");
         const d = String(day).padStart(2, "0");
         return year + "-" + m + "-" + d;
     }
+
     function getEvents() {
         let raw;
         try {
@@ -1130,7 +1062,62 @@
         localStorage.setItem("tuliaEvents", JSON.stringify(events));
     }
 
-    let selectedKey = null;
+    function generateCalendar() {
+        if (!monthYear || !calendarGrid) return;
+
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        monthYear.textContent = currentDate.toLocaleDateString("en", {
+            month: "long",
+            year: "numeric"
+        });
+
+        calendarGrid.innerHTML = "";
+
+        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (day) {
+            const heading = document.createElement("div");
+            heading.textContent = day;
+            heading.classList.add("weekday");
+            calendarGrid.appendChild(heading);
+        });
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const offset = (firstDay + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const events = getEvents();
+
+        for (let i = 0; i < offset; i++) {
+            const emptyDay = document.createElement("div");
+            emptyDay.classList.add("empty-day");
+            calendarGrid.appendChild(emptyDay);
+        }
+
+        const today = new Date();
+        const isThisMonth =
+            today.getFullYear() === year && today.getMonth() === month;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dayCell = document.createElement("div");
+            dayCell.classList.add("calendar-day");
+            dayCell.textContent = day;
+
+            if (isThisMonth && day === today.getDate()) {
+                dayCell.classList.add("today");
+            }
+
+            const key = dateKey(year, month, day);
+            if (events[key] && events[key].length > 0) {
+                dayCell.classList.add("has-event");
+            }
+
+            dayCell.addEventListener("click", function () {
+                openEventForm(key);
+            });
+
+            calendarGrid.appendChild(dayCell);
+        }
+    }
 
     function openEventForm(key) {
         selectedKey = key;
@@ -1182,6 +1169,7 @@
 
     function renderEvents() {
         const list = document.getElementById("eventList");
+        if (!list) return;
         list.innerHTML = "";
 
         const events = getEvents();
@@ -1243,6 +1231,7 @@
 
     function renderTasks() {
         const list = document.getElementById("taskList");
+        if (!list) return;
         list.innerHTML = "";
 
         const tasks = getTasks();
@@ -1270,7 +1259,8 @@
             });
 
             const label = document.createElement("span");
-            label.textContent = task.name;
+            // accept any key the task was saved with
+            label.textContent = task.name || task.title || task.task || task.text || "Untitled task";
 
             if (task.subject) {
                 const subject = document.createElement("span");
@@ -1294,10 +1284,11 @@
             return t.done;
         }).length;
 
-        document.getElementById("progressCount").textContent = done + "/" + total;
+        const count = document.getElementById("progressCount");
+        if (count) count.textContent = done + "/" + total;
 
         const fill = document.querySelector(".progress-fill");
-        fill.style.width = total === 0 ? "0%" : (done / total) * 100 + "%";
+        if (fill) fill.style.width = total === 0 ? "0%" : (done / total) * 100 + "%";
     }
 
     document.getElementById("addTaskButton").addEventListener("click", function () {
@@ -1319,6 +1310,7 @@
 
     function renderNotes() {
         const grid = document.getElementById("notesGrid");
+        if (!grid) return;
         grid.innerHTML = "";
 
         const notes = getNotes();
@@ -1421,6 +1413,7 @@
 
     function renderResources() {
         const container = document.getElementById("customResources");
+        if (!container) return;
         container.innerHTML = "";
 
         getResources().forEach(function (res, index) {
@@ -1511,12 +1504,30 @@
         alert("Tulia AI is coming soon.");
     });
 
-    // ---- start ----
-    generateCalendar();
-    renderEvents();
-    renderTasks();
-    renderNotes();
-    renderResources();
+    // ---- start everything ----
+    function init() {
+        const hash = window.location.hash.replace("#", "");
+        if (hash === "calendarCard" || hash === "tasksCard") {
+            showPage("home");
+            const el = document.getElementById(hash);
+            if (el) el.scrollIntoView({ block: "center" });
+        } else if (hash && document.getElementById(hash)) {
+            showPage(hash);
+        }
+
+        generateCalendar();
+        renderEvents();
+        renderTasks();
+        renderNotes();
+        renderResources();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
 </script>
+
 </body>
 </html>
