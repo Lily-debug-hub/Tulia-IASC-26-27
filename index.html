@@ -674,6 +674,17 @@
 
         .note-form.open { display: block; }
 
+        .note-edit {
+    position: absolute;
+    top: 10px;
+    right: 36px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #7b8577;
+    font-size: 16px;
+}
+
         .note-form input,
         .note-form textarea {
             width: 100%;
@@ -1305,6 +1316,7 @@
     function getNotes() {
         return readJSON("tuliaNotes", []);
     }
+let editingNoteIndex = null;
 
     function setNotes(notes) {
         writeJSON("tuliaNotes", notes);
@@ -1352,42 +1364,83 @@
                 all.splice(index, 1);
                 setNotes(all);
                 renderNotes();
+
+                const edit = document.createElement("button");
+edit.classList.add("note-edit");
+edit.textContent = "✎";
+edit.title = "Edit note";
+edit.addEventListener("click", function (e) {
+    e.stopPropagation();
+    editNote(index);
+});
+
             });
 
-            card.appendChild(date);
-            card.appendChild(topic);
-            card.appendChild(body);
-            card.appendChild(del);
-            grid.appendChild(card);
+          card.appendChild(date);
+card.appendChild(topic);
+card.appendChild(body);
+card.appendChild(edit);
+card.appendChild(del);
+
         });
     }
 
-    function addNote() {
-        const form = document.getElementById("noteForm");
-        const topic = document.getElementById("noteTopic");
-        const body = document.getElementById("noteBody");
-        if (form) form.classList.add("open");
-        if (topic) { topic.value = ""; topic.focus(); }
-        if (body) body.value = "";
-    }
+  function addNote() {
+    editingNoteIndex = null;
+    const form = document.getElementById("noteForm");
+    const title = document.getElementById("noteFormTitle");
+    const topic = document.getElementById("noteTopic");
+    const body = document.getElementById("noteBody");
+
+    if (title) title.textContent = "New note";
+    if (form) form.classList.add("open");
+    if (topic) { topic.value = ""; topic.focus(); }
+    if (body) body.value = "";
+}
+
 
     function closeForm() {
         const form = document.getElementById("noteForm");
         if (form) form.classList.remove("open");
     }
 
-    function saveNote() {
-        const topicInput = document.getElementById("noteTopic");
-        const bodyInput = document.getElementById("noteBody");
-        if (!topicInput || !bodyInput) return;
+function saveNote() {
+    const topicInput = document.getElementById("noteTopic");
+    const bodyInput = document.getElementById("noteBody");
+    if (!topicInput || !bodyInput) return;
 
-        const topic = topicInput.value.trim();
-        const body = bodyInput.value.trim();
+    const topic = topicInput.value.trim();
+    const body = bodyInput.value.trim();
 
-        if (!topic && !body) {
-            topicInput.focus();
-            return;
-        }
+    if (!topic && !body) {
+        topicInput.focus();
+        return;
+    }
+
+    const notes = getNotes();
+
+    if (editingNoteIndex !== null && notes[editingNoteIndex]) {
+        // Update in place — keep the original date
+        notes[editingNoteIndex].topic = topic || "Untitled";
+        notes[editingNoteIndex].body = body;
+    } else {
+        notes.unshift({
+            topic: topic || "Untitled",
+            body: body,
+            date: new Date().toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            })
+        });
+    }
+
+    setNotes(notes);
+    editingNoteIndex = null;
+    closeForm();
+    renderNotes();
+}
+
 
         const notes = getNotes();
         notes.unshift({
@@ -1404,6 +1457,25 @@
         closeForm();
         renderNotes();
     }
+    function editNote(index) {
+    const notes = getNotes();
+    const note = notes[index];
+    if (!note) return;
+
+    editingNoteIndex = index;
+
+    const form = document.getElementById("noteForm");
+    const title = document.getElementById("noteFormTitle");
+    const topic = document.getElementById("noteTopic");
+    const body = document.getElementById("noteBody");
+
+    if (title) title.textContent = "Edit note";
+    if (form) form.classList.add("open");
+    if (topic) topic.value = note.topic === "Untitled" ? "" : (note.topic || "");
+    if (body) body.value = note.body || "";
+    if (topic) topic.focus();
+}
+
 
     // ================= RESOURCES =================
     function getResources() {
