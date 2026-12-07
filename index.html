@@ -1104,33 +1104,97 @@
         const d = String(day).padStart(2, "0");
         return year + "-" + m + "-" + d;
     }
-function getEvents() {
-    let raw;
-    try {
-        raw = JSON.parse(localStorage.getItem("tuliaEvents") || "{}");
-    } catch (e) {
-        return {};
+    function getEvents() {
+        let raw;
+        try {
+            raw = JSON.parse(localStorage.getItem("tuliaEvents") || "{}");
+        } catch (e) {
+            return {};
+        }
+
+        if (Array.isArray(raw)) {
+            const converted = {};
+            raw.forEach(function (ev) {
+                if (!ev || !ev.date) return;
+                if (!converted[ev.date]) converted[ev.date] = [];
+                converted[ev.date].push({ title: ev.title, time: ev.time || "" });
+            });
+            localStorage.setItem("tuliaEvents", JSON.stringify(converted));
+            return converted;
+        }
+
+        return raw || {};
     }
 
-    // Convert an old array of {id, date, title, time} into { "YYYY-MM-DD": [ ... ] }
-    if (Array.isArray(raw)) {
-        const converted = {};
-        raw.forEach(function (ev) {
-            if (!ev || !ev.date) return;
-            if (!converted[ev.date]) converted[ev.date] = [];
-            converted[ev.date].push({ title: ev.title, time: ev.time || "" });
+    function setEvents(events) {
+        localStorage.setItem("tuliaEvents", JSON.stringify(events));
+    }
+
+    let selectedKey = null;
+
+    function openEventForm(key) {
+        selectedKey = key;
+        document.getElementById("eventFormTitle").textContent = "Add event · " + key;
+        document.getElementById("eventTitle").value = "";
+        document.getElementById("eventTime").value = "";
+        document.getElementById("eventForm").classList.add("open");
+        document.getElementById("eventTitle").focus();
+    }
+
+    function closeEventForm() {
+        document.getElementById("eventForm").classList.remove("open");
+        selectedKey = null;
+    }
+
+    function saveEvent() {
+        if (!selectedKey) return;
+
+        const title = document.getElementById("eventTitle").value.trim();
+        if (!title) {
+            document.getElementById("eventTitle").focus();
+            return;
+        }
+
+        const events = getEvents();
+        if (!events[selectedKey]) events[selectedKey] = [];
+        events[selectedKey].push({
+            title: title,
+            time: document.getElementById("eventTime").value
         });
-        localStorage.setItem("tuliaEvents", JSON.stringify(converted));
-        return converted;
+
+        setEvents(events);
+        closeEventForm();
+        generateCalendar();
+        renderEvents();
     }
 
-    return raw || {};
-}
+    function deleteEvent(key, index) {
+        const events = getEvents();
+        if (!events[key]) return;
 
-function setEvents(events) {
-    localStorage.setItem("tuliaEvents", JSON.stringify(events));
-}
+        events[key].splice(index, 1);
+        if (events[key].length === 0) delete events[key];
 
+        setEvents(events);
+        generateCalendar();
+        renderEvents();
+    }
+
+    function renderEvents() {
+        const list = document.getElementById("eventList");
+        list.innerHTML = "";
+
+        const events = getEvents();
+        const keys = Object.keys(events).sort();
+
+        if (keys.length === 0) {
+            const empty = document.createElement("p");
+            empty.textContent = "No events yet. Tap a day to add one.";
+            empty.style.fontSize = "14px";
+            empty.style.color = "#7b8577";
+            list.appendChild(empty);
+            return;
+        }
 
         keys.forEach(function (key) {
             events[key].forEach(function (event, index) {
