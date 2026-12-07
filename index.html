@@ -1096,9 +1096,11 @@
         localStorage.setItem("tuliaEvents", JSON.stringify(events));
     }
 
-    function getEventsForDate(date) {
-        return getEvents().filter(function (e) { return e.date === date; });
-    }
+ function getEventsForDate(key) {
+    return getEvents().filter(function (e) { return e.date === key; });
+}
+
+
 
     let selectedDate = null;
 
