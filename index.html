@@ -813,19 +813,6 @@
             border-radius: 14px;
         }
 
-        .resource-form select {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    border: 1px solid #cfe0c7;
-    border-radius: 10px;
-    font-family: Georgia, 'Times New Roman', Times, serif;
-    font-size: 14px;
-    background: #f9fcf7;
-    color: #344334;
-}
-
         .resource-form.open { display: block; }
 
         .resource-form input {
@@ -1021,25 +1008,7 @@
         <a class="resource-link" href="https://owl.purdue.edu" target="_blank" rel="noopener">Purdue OWL — citation and essay structure</a>
         <a class="resource-link" href="https://www.zotero.org" target="_blank" rel="noopener">Zotero — free reference manager</a>
 
-       <h3 class="resource-heading">Maths</h3>
-<!-- built-in links stay here -->
-<div class="custom-resources" data-section="Maths"></div>
-
-<h3 class="resource-heading">Sciences</h3>
-<div class="custom-resources" data-section="Sciences"></div>
-
-<h3 class="resource-heading">French and Languages</h3>
-<div class="custom-resources" data-section="French and Languages"></div>
-
-<h3 class="resource-heading">History and Humanities</h3>
-<div class="custom-resources" data-section="History and Humanities"></div>
-
-<h3 class="resource-heading">Study and Writing</h3>
-<div class="custom-resources" data-section="Study and Writing"></div>
-
-<h3 class="resource-heading">Other</h3>
-<div class="custom-resources" data-section="Other"></div>
-
+        <div id="customResources"></div>
 
         <button class="add-resource-button" onclick="addResource()">+ Add resource</button>
 
@@ -1048,16 +1017,6 @@
             <input type="url" id="resourceUrl" placeholder="https://example.com">
             <input type="text" id="resourceDesc" placeholder="What it's for (optional)">
             <div class="note-form-buttons">
-
-                <select id="resourceSection">
-    <option value="Maths">Maths</option>
-    <option value="Sciences">Sciences</option>
-    <option value="French and Languages">French and Languages</option>
-    <option value="History and Humanities">History and Humanities</option>
-    <option value="Study and Writing">Study and Writing</option>
-    <option value="Other">Other</option>
-</select>
-
                 <button class="save-note-button" onclick="saveResource()">Save</button>
                 <button class="cancel-note-button" onclick="closeResourceForm()">Cancel</button>
             </div>
@@ -1103,12 +1062,15 @@
         if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-      function scrollToTasks() {
+    function scrollToTasks() {
+        showPage("home");
+        const card = document.getElementById("tasksCard");
+        if (card) card.scroll
+    function scrollToTasks() {
         showPage("home");
         const card = document.getElementById("tasksCard");
         if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-
 
     // ================= TOP BUTTONS =================
     document.getElementById("profilebutton").addEventListener("click", function () {
@@ -1651,17 +1613,12 @@
 
     // ================= RESOURCES =================
     const RESOURCES_KEY = "tuliaResources";
-    const RESOURCE_SECTIONS = ["Maths", "Sciences", "French and Languages",
-        "History and Humanities", "Study and Writing", "Other"];
 
     function getCustomResources() {
         try {
             const raw = localStorage.getItem(RESOURCES_KEY);
             const parsed = raw ? JSON.parse(raw) : [];
-            if (!Array.isArray(parsed)) return [];
-            return parsed.filter(function (r) {
-                return r && typeof r === "object" && r.name && r.url;
-            });
+            return Array.isArray(parsed) ? parsed : [];
         } catch (e) {
             return [];
         }
@@ -1672,73 +1629,24 @@
     }
 
     function renderCustomResources() {
-        const wraps = document.querySelectorAll(".custom-resources");
-        if (!wraps.length) return;
+        const wrap = document.getElementById("customResources");
+        if (!wrap) return;
 
-        const resources = getCustomResources();
-
-        wraps.forEach(function (wrap) {
-            wrap.innerHTML = "";
-            const section = wrap.getAttribute("data-section");
-
-            resources.forEach(function (res, index) {
-                const resSection = res.section || "Other";
-                if (resSection !== section) return;
-
-                const row = document.createElement("div");
-                row.style.display = "flex";
-                row.style.alignItems = "center";
-                row.style.gap = "8px";
-                row.style.marginBottom = "10px";
-
-                const link = document.createElement("a");
-                link.className = "resource-link";
-                link.style.margin = "0";
-                link.style.flex = "1";
-                link.href = res.url;
-                link.target = "_blank";
-                link.rel = "noopener";
-                link.textContent = res.desc ? res.name + " — " + res.desc : res.name;
-
-                const del = document.createElement("button");
-                del.textContent = "×";
-                del.title = "Remove resource";
-                del.style.border = "none";
-                del.style.background = "none";
-                del.style.color = "#7b8577";
-                del.style.fontSize = "20px";
-                del.style.cursor = "pointer";
-                del.addEventListener("click", function () {
-                    if (!confirm("Remove this resource?")) return;
-                    const list = getCustomResources();
-                    list.splice(index, 1);
-                    setCustomResources(list);
-                    renderCustomResources();
-                });
-
-                row.appendChild(link);
-                row.appendChild(del);
-                wrap.appendChild(row);
-            });
+        wrap.innerHTML = "";
+        getCustomResources().forEach(function (res, index) {
+            const link = document.createElement("a");
+            link.className = "resource-link";
+            link.href = res.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = res.desc ? res.name + " — " + res.desc : res.name;
+            wrap.appendChild(link);
         });
     }
 
     function addResource() {
         const form = document.getElementById("resourceForm");
-        if (!form) return;
-
-        const nameInput = document.getElementById("resourceName");
-        const urlInput = document.getElementById("resourceUrl");
-        const descInput = document.getElementById("resourceDesc");
-        const sectionInput = document.getElementById("resourceSection");
-
-        if (nameInput) nameInput.value = "";
-        if (urlInput) urlInput.value = "";
-        if (descInput) descInput.value = "";
-        if (sectionInput) sectionInput.value = "Maths";
-
-        form.classList.add("open");
-        if (nameInput) nameInput.focus();
+        if (form) form.classList.add("open");
     }
 
     function closeResourceForm() {
@@ -1750,12 +1658,10 @@
         const nameInput = document.getElementById("resourceName");
         const urlInput = document.getElementById("resourceUrl");
         const descInput = document.getElementById("resourceDesc");
-        const sectionInput = document.getElementById("resourceSection");
 
         const name = nameInput ? nameInput.value.trim() : "";
         let url = urlInput ? urlInput.value.trim() : "";
         const desc = descInput ? descInput.value.trim() : "";
-        let section = sectionInput ? sectionInput.value : "Other";
 
         if (!name || !url) {
             alert("A site name and a link are needed.");
@@ -1763,16 +1669,18 @@
         }
 
         if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-        if (RESOURCE_SECTIONS.indexOf(section) === -1) section = "Other";
 
         const list = getCustomResources();
-        list.push({ name: name, url: url, desc: desc, section: section });
+        list.push({ name: name, url: url, desc: desc });
         setCustomResources(list);
+
+        if (nameInput) nameInput.value = "";
+        if (urlInput) urlInput.value = "";
+        if (descInput) descInput.value = "";
 
         closeResourceForm();
         renderCustomResources();
     }
-
 
     // ================= STARTUP =================
     function init() {
