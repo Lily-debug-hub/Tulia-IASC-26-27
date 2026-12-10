@@ -626,6 +626,7 @@
         }
 
         .note-card {
+            position: relative;
             background: white;
             border: 2px solid #64a470;
             border-radius: 14px;
@@ -638,35 +639,23 @@
 
         .note-card:hover { background: #f7fbf4; }
 
-       .note-card {
-    position: relative;
-    background: white;
-    border: 2px solid #64a470;
-    border-radius: 14px;
-    padding: 16px;
-    min-height: 150px;
-    font-family: Georgia, 'Times New Roman', Times, serif;
-    cursor: pointer;
-    text-align: left;
-}
-.note-edit,
-.note-delete {
-    position: absolute;
-    top: 10px;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: #7b8577;
-    font-size: 16px;
-    line-height: 1;
-}
+        .note-edit,
+        .note-delete {
+            position: absolute;
+            top: 10px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #7b8577;
+            font-size: 16px;
+            line-height: 1;
+        }
 
-.note-edit   { right: 36px; }
-.note-delete { right: 12px; }
+        .note-edit   { right: 36px; }
+        .note-delete { right: 12px; }
 
-.note-edit:hover,
-.note-delete:hover { color: #315b35; }
-
+        .note-edit:hover,
+        .note-delete:hover { color: #315b35; }
 
         .note-card .note-topic {
             font-size: 17px;
@@ -675,14 +664,24 @@
             margin-bottom: 10px;
         }
 
-        .note-card .note-body {
+        .note-body {
             font-size: 14px;
             color: #344334;
             line-height: 1.5;
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 4;
-            -webkit-box-orient: vertical;
+            max-height: 120px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .note-folder {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #e8f0e0;
+            color: #4a5a3f;
+            margin-bottom: 6px;
         }
 
         .note-form {
@@ -694,20 +693,11 @@
             border: 2px solid #64a470;
             border-radius: 14px;
             font-family: Georgia, 'Times New Roman', Times, serif;
+            max-height: 90vh;
+            overflow-y: auto;
         }
 
         .note-form.open { display: block; }
-
-        .note-edit {
-    position: absolute;
-    top: 10px;
-    right: 36px;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: #7b8577;
-    font-size: 16px;
-}
 
         .note-form input,
         .note-form textarea {
@@ -733,6 +723,45 @@
             outline: none;
             border-color: #64a470;
         }
+
+        .folder-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .folder-row select {
+            flex: 1;
+            min-width: 140px;
+            padding: 10px 12px;
+            border: 1px solid #cfe0c7;
+            border-radius: 10px;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 14px;
+            background: #f9fcf7;
+            color: #344334;
+        }
+
+        .folder-row input {
+            flex: 1;
+            min-width: 120px;
+            margin-bottom: 0;
+        }
+
+        .folder-row button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            background: #eaf3e5;
+            color: #39804a;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .folder-row button:hover { background: #d8ebd0; }
 
         .note-form-buttons {
             display: flex;
@@ -812,64 +841,6 @@
             .notes-grid { grid-template-columns: 1fr; }
             .AI-features { grid-template-columns: 1fr; }
         }
-
-        .note-body {
-    max-height: 120px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-}
-
-.note-folder {
-    display: inline-block;
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: #e8f0e0;
-    color: #4a5a3f;
-    margin-bottom: 6px;
-}
-
-#noteForm {
-    max-height: 90vh;
-    overflow-y: auto;
-}
-        .note-body {
-    max-height: 120px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-}
-
-.note-folder {
-    display: inline-block;
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: #e8f0e0;
-    color: #4a5a3f;
-    margin-bottom: 6px;
-}
-
-.folder-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-}
-
-.folder-row input {
-    flex: 1;
-    min-width: 120px;
-}
-
-#noteForm {
-    max-height: 90vh;
-    overflow-y: auto;
-}
-
-
     </style>
 </head>
 
@@ -991,12 +962,11 @@
         <div class="note-form" id="noteForm">
             <input type="text" id="noteTopic" placeholder="Topic (e.g. French vocabulary)">
             <textarea id="noteBody" placeholder="Write your note here..."></textarea>
-<div class="folder-row">
-    <select id="noteFolder"></select>
-    <input type="text" id="newFolderName" placeholder="New folder name">
-    <button type="button" onclick="createFolder()">+ Folder</button>
-</div>
-
+            <div class="folder-row">
+                <select id="noteFolder"></select>
+                <input type="text" id="newFolderName" placeholder="New folder name">
+                <button type="button" onclick="createFolder()">+ Folder</button>
+            </div>
             <div class="note-form-buttons">
                 <button class="save-note-button" onclick="saveNote()">Save note</button>
                 <button class="cancel-note-button" onclick="closeForm()">Cancel</button>
@@ -1005,13 +975,6 @@
 
         <div class="notes-grid" id="notesGrid"></div>
     </div>
-<select id="noteFolder">
-    <option value="General">General</option>
-    <option value="French">French</option>
-    <option value="INS">INS</option>
-    <option value="EMS">EMS</option>
-    <option value="Life Skills">Life Skills</option>
-</select>
 
     <!-- RESOURCES -->
     <div class="page-section" id="resources">
@@ -1102,110 +1065,106 @@
     function scrollToTasks() {
         showPage("home");
         const card = document.getElementById("tasksCard");
+        if (card) card.scroll
+    function scrollToTasks() {
+        showPage("home");
+        const card = document.getElementById("tasksCard");
         if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    // ================= SAFE STORAGE HELPERS =================
-    // Every read is guarded: if localStorage holds junk (a string, an array,
-    // a broken JSON string), we fall back to a clean default instead of crashing.
-    function readJSON(key, fallback) {
-        try {
-            const raw = localStorage.getItem(key);
-            if (!raw) return fallback;
-            const parsed = JSON.parse(raw);
-            if (parsed === null || typeof parsed !== "object") return fallback;
-            if (Array.isArray(fallback) && !Array.isArray(parsed)) return fallback;
-            if (!Array.isArray(fallback) && Array.isArray(parsed)) return fallback;
-            return parsed;
-        } catch (e) {
-            return fallback;
-        }
-    }
-
-    function writeJSON(key, value) {
-        try {
-            localStorage.setItem(key, JSON.stringify(value));
-        } catch (e) {
-            console.warn("Could not save to localStorage:", key, e);
-        }
-    }
+    // ================= TOP BUTTONS =================
+    document.getElementById("profilebutton").addEventListener("click", function () {
+        window.location.href = "profile.html";
+    });
+    document.getElementById("gardenbutton").addEventListener("click", function () {
+        window.location.href = "garden.html";
+    });
+    document.getElementById("startSessionButton").addEventListener("click", function () {
+        window.location.href = "sessions.html";
+    });
+    document.getElementById("openAIButton").addEventListener("click", function () {
+        alert("Tulia AI is coming soon.");
+    });
 
     // ================= CALENDAR =================
-    const monthYear = document.getElementById("monthYear");
-    const calendarGrid = document.getElementById("calendarGrid");
+    const EVENTS_KEY = "tuliaEvents";
     let currentDate = new Date();
     let selectedDateKey = null;
 
-    function dateKey(year, month, day) {
-        const m = String(month + 1).padStart(2, "0");
-        const d = String(day).padStart(2, "0");
-        return year + "-" + m + "-" + d;
+    function dateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
     }
 
     function getEvents() {
-        return readJSON("tuliaEvents", {});
+        try {
+            const raw = localStorage.getItem(EVENTS_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        } catch (e) {
+            return {};
+        }
     }
 
     function setEvents(events) {
-        writeJSON("tuliaEvents", events);
+        localStorage.setItem(EVENTS_KEY, JSON.stringify(events));
+    }
+
+    function getEventsForDate(key) {
+        const events = getEvents();
+        const list = events[key];
+        return Array.isArray(list) ? list : [];
     }
 
     function generateCalendar() {
-        if (!calendarGrid || !monthYear) return;
+        const grid = document.getElementById("calendarGrid");
+        const monthYear = document.getElementById("monthYear");
+        if (!grid || !monthYear) return;
 
+        const events = getEvents();
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
 
-        monthYear.textContent = currentDate.toLocaleDateString("en", {
-            month: "long",
-            year: "numeric"
-        });
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"];
+        monthYear.textContent = monthNames[month] + " " + year;
 
-        calendarGrid.innerHTML = "";
+        grid.innerHTML = "";
 
-        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (day) {
-            const heading = document.createElement("div");
-            heading.textContent = day;
-            heading.classList.add("weekday");
-            calendarGrid.appendChild(heading);
+        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(function (day) {
+            const cell = document.createElement("div");
+            cell.className = "weekday";
+            cell.textContent = day;
+            grid.appendChild(cell);
         });
 
         const firstDay = new Date(year, month, 1).getDay();
-        const offset = (firstDay + 6) % 7;
         const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayKey = dateKey(new Date());
 
-        for (let i = 0; i < offset; i++) {
-            const emptyDay = document.createElement("div");
-            emptyDay.classList.add("empty-day");
-            calendarGrid.appendChild(emptyDay);
+        for (let i = 0; i < firstDay; i++) {
+            grid.appendChild(document.createElement("div"));
         }
 
-        const today = new Date();
-        const isThisMonth =
-            today.getFullYear() === year && today.getMonth() === month;
-
-        // Read events ONCE per render, not once per day cell.
-        const events = getEvents();
-
         for (let day = 1; day <= daysInMonth; day++) {
-            const dayCell = document.createElement("div");
-            dayCell.classList.add("calendar-day");
-            dayCell.textContent = day;
+            const cell = document.createElement("div");
+            cell.className = "calendar-day";
+            cell.textContent = day;
 
-            if (isThisMonth && day === today.getDate()) {
-                dayCell.classList.add("today");
-            }
+            const key = dateKey(new Date(year, month, day));
+            const dayEvents = events[key];
+            const hasEvents = Array.isArray(dayEvents) && dayEvents.length > 0;
 
-            const key = dateKey(year, month, day);
-            if (Array.isArray(events[key]) && events[key].length > 0) {
-                dayCell.classList.add("has-event");
-            }
+            if (key === todayKey) cell.classList.add("today");
+            if (hasEvents) cell.classList.add("has-event");
 
-            dayCell.addEventListener("click", function () {
+            cell.addEventListener("click", function () {
                 openEventForm(key);
             });
 
-            calendarGrid.appendChild(dayCell);
+            grid.appendChild(cell);
         }
     }
 
@@ -1213,13 +1172,23 @@
         selectedDateKey = key;
         const form = document.getElementById("eventForm");
         const title = document.getElementById("eventFormTitle");
-        if (title) title.textContent = "Add event — " + key;
-        const titleInput = document.getElementById("eventTitle");
+        if (!form) return;
+
+        if (title) {
+            const parts = key.split("-");
+            title.textContent = "Add event on " + parts[2] + "/" + parts[1] + "/" + parts[0];
+        }
+        form.classList.add("open");
+
+        const input = document.getElementById("eventTitle");
+        if (input) {
+            input.value = "";
+            input.focus();
+        }
         const timeInput = document.getElementById("eventTime");
-        if (titleInput) titleInput.value = "";
         if (timeInput) timeInput.value = "";
-        if (form) form.classList.add("open");
-        if (titleInput) titleInput.focus();
+
+        renderEventList(key);
     }
 
     function closeEventForm() {
@@ -1233,103 +1202,106 @@
 
         const titleInput = document.getElementById("eventTitle");
         const timeInput = document.getElementById("eventTime");
-        if (!titleInput) return;
+        const title = titleInput ? titleInput.value.trim() : "";
+        const time = timeInput ? timeInput.value : "";
 
-        const title = titleInput.value.trim();
         if (!title) {
-            titleInput.focus();
+            alert("Please type what the event is.");
             return;
         }
 
         const events = getEvents();
         if (!Array.isArray(events[selectedDateKey])) events[selectedDateKey] = [];
-
-        events[selectedDateKey].push({
-            title: title,
-            time: timeInput ? timeInput.value || "" : ""
-        });
-
+        events[selectedDateKey].push({ title: title, time: time });
         setEvents(events);
-        closeEventForm();
+
+        if (titleInput) titleInput.value = "";
+        if (timeInput) timeInput.value = "";
+
         generateCalendar();
-        renderEvents();
+        renderEventList(selectedDateKey);
     }
 
     function deleteEvent(key, index) {
         const events = getEvents();
-        if (!Array.isArray(events[key])) return;
-
-        events[key].splice(index, 1);
-        if (events[key].length === 0) delete events[key];
-
-        setEvents(events);
+        if (Array.isArray(events[key])) {
+            events[key].splice(index, 1);
+            if (events[key].length === 0) delete events[key];
+            setEvents(events);
+        }
         generateCalendar();
-        renderEvents();
+        renderEventList(key);
     }
 
-    function renderEvents() {
+    function renderEventList(key) {
         const list = document.getElementById("eventList");
         if (!list) return;
+
         list.innerHTML = "";
+        const dayEvents = getEventsForDate(key);
 
-        const events = getEvents();
-        const keys = Object.keys(events).sort();
-
-        if (keys.length === 0) {
+        if (dayEvents.length === 0) {
             const empty = document.createElement("p");
-            empty.textContent = "No events yet — tap a day to add one.";
-            empty.style.fontSize = "14px";
             empty.style.color = "#7b8577";
+            empty.style.fontSize = "14px";
+            empty.style.margin = "0";
+            empty.textContent = "No events for this day yet.";
             list.appendChild(empty);
             return;
         }
 
-        keys.forEach(function (key) {
-            if (!Array.isArray(events[key])) return;
-            events[key].forEach(function (event, index) {
-                const item = document.createElement("div");
-                item.classList.add("event-item");
+        dayEvents.forEach(function (event, index) {
+            const item = document.createElement("div");
+            item.className = "event-item";
 
-                const label = document.createElement("span");
-                label.textContent =
-                    key + (event.time ? " · " + event.time : "") + " — " + event.title;
+            const label = document.createElement("span");
+            label.textContent = (event.time ? event.time + " — " : "") + event.title;
 
-                const del = document.createElement("button");
-                del.textContent = "×";
-                del.title = "Delete event";
-                del.addEventListener("click", function () {
-                    deleteEvent(key, index);
-                });
-
-                item.appendChild(label);
-                item.appendChild(del);
-                list.appendChild(item);
+            const remove = document.createElement("button");
+            remove.textContent = "×";
+            remove.title = "Delete event";
+            remove.addEventListener("click", function () {
+                deleteEvent(key, index);
             });
+
+            item.appendChild(label);
+            item.appendChild(remove);
+            list.appendChild(item);
         });
     }
 
-    const prevMonthBtn = document.getElementById("prevMonth");
-    const nextMonthBtn = document.getElementById("nextMonth");
-    if (prevMonthBtn) {
-        prevMonthBtn.addEventListener("click", function () {
+    const prevBtn = document.getElementById("prevMonth");
+    const nextBtn = document.getElementById("nextMonth");
+    if (prevBtn) {
+        prevBtn.addEventListener("click", function () {
             currentDate.setMonth(currentDate.getMonth() - 1);
             generateCalendar();
+            closeEventForm();
         });
     }
-    if (nextMonthBtn) {
-        nextMonthBtn.addEventListener("click", function () {
+    if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
             currentDate.setMonth(currentDate.getMonth() + 1);
             generateCalendar();
+            closeEventForm();
         });
     }
 
     // ================= TASKS =================
+    const TASKS_KEY = "tuliaTasks";
+
     function getTasks() {
-        return readJSON("tuliaTasks", []);
+        try {
+            const raw = localStorage.getItem(TASKS_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
     }
 
     function setTasks(tasks) {
-        writeJSON("tuliaTasks", tasks);
+        localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
     }
 
     function taskLabel(task) {
@@ -1338,22 +1310,25 @@
 
     function renderTasks() {
         const list = document.getElementById("taskList");
+        const count = document.getElementById("progressCount");
+        const fill = document.querySelector(".progress-fill");
         if (!list) return;
-        list.innerHTML = "";
 
         const tasks = getTasks();
+        list.innerHTML = "";
 
         if (tasks.length === 0) {
             const empty = document.createElement("p");
-            empty.textContent = "No tasks yet. Add one to get started.";
-            empty.style.fontSize = "14px";
             empty.style.color = "#7b8577";
+            empty.style.fontSize = "14px";
+            empty.style.margin = "0";
+            empty.textContent = "No tasks yet. Tap “+ Add task” to start.";
             list.appendChild(empty);
         }
 
         tasks.forEach(function (task, index) {
             const row = document.createElement("div");
-            row.classList.add("task-row");
+            row.className = "task-row";
 
             const box = document.createElement("input");
             box.type = "checkbox";
@@ -1362,17 +1337,14 @@
                 const all = getTasks();
                 if (all[index]) all[index].done = box.checked;
                 setTasks(all);
-                updateProgress();
+                renderTasks();
             });
 
             const label = document.createElement("span");
             label.textContent = taskLabel(task);
-
-            if (task.subject) {
-                const subject = document.createElement("span");
-                subject.classList.add("task-subject");
-                subject.textContent = "· " + task.subject;
-                label.appendChild(subject);
+            if (task.done) {
+                label.style.textDecoration = "line-through";
+                label.style.color = "#9aa894";
             }
 
             row.appendChild(box);
@@ -1380,22 +1352,11 @@
             list.appendChild(row);
         });
 
-        updateProgress();
-    }
-
-    function updateProgress() {
-        const tasks = getTasks();
-        const total = tasks.length;
-        const done = tasks.filter(function (t) {
-            return t.done;
-        }).length;
-
-        const count = document.getElementById("progressCount");
-        if (count) count.textContent = done + "/" + total;
-
-        const fill = document.querySelector(".progress-fill");
+        const done = tasks.filter(function (t) { return t.done; }).length;
+        if (count) count.textContent = done + "/" + tasks.length;
         if (fill) {
-            fill.style.width = total === 0 ? "0%" : (done / total) * 100 + "%";
+            const pct = tasks.length ? (done / tasks.length) * 100 : 0;
+            fill.style.width = pct + "%";
         }
     }
 
@@ -1407,284 +1368,285 @@
     }
 
     // ================= NOTES =================
-function getNotes() {
-    return readJSON("tuliaNotes", []);
-}
+    const NOTES_KEY = "tuliaNotes";
+    const FOLDERS_KEY = "tuliaFolders";
+    const DEFAULT_FOLDERS = ["General", "Maths", "Sciences", "French", "History"];
+    let editingNoteId = null;
 
-function setNotes(notes) {
-    writeJSON("tuliaNotes", notes);
-}
-
-function getFolders() {
-    return readJSON("tuliaFolders", ["General"]);
-}
-
-function setFolders(folders) {
-    writeJSON("tuliaFolders", folders);
-}
-
-let editingNoteIndex = null;
-
-function renderFolderOptions(selected) {
-    const select = document.getElementById("noteFolder");
-    if (!select) return;
-    select.innerHTML = "";
-
-    getFolders().forEach(function (name) {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        select.appendChild(opt);
-    });
-
-    if (selected && getFolders().indexOf(selected) === -1) {
-        const opt = document.createElement("option");
-        opt.value = selected;
-        opt.textContent = selected;
-        select.appendChild(opt);
-    }
-
-    select.value = selected || "General";
-}
-
-function createFolder() {
-    const input = document.getElementById("newFolderName");
-    if (!input) return;
-
-    const name = input.value.trim();
-    if (!name) { input.focus(); return; }
-
-    const folders = getFolders();
-    if (folders.indexOf(name) === -1) {
-        folders.push(name);
-        setFolders(folders);
-    }
-
-    input.value = "";
-    renderFolderOptions(name);
-}
-
-/* One-time migration: give old notes an id and a folder */
-function migrateNotes() {
-    const notes = getNotes();
-    let changed = false;
-    notes.forEach(function (note, i) {
-        if (!note.id) {
-            note.id = Date.now() + i;
-            changed = true;
+    function getNotes() {
+        try {
+            const raw = localStorage.getItem(NOTES_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
         }
-        if (!note.folder) {
-            note.folder = "General";
-            changed = true;
+    }
+
+    function setNotes(notes) {
+        localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+    }
+
+    function getFolders() {
+        let folders = [];
+        try {
+            const raw = localStorage.getItem(FOLDERS_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            if (Array.isArray(parsed)) folders = parsed.filter(function (f) {
+                return typeof f === "string" && f.trim() !== "";
+            });
+        } catch (e) {
+            folders = [];
         }
-    });
-    if (changed) setNotes(notes);
-    return notes;
-}
 
-function renderNotes() {
-    const grid = document.getElementById("notesGrid");
-    if (!grid) return;
-    grid.innerHTML = "";
-
-    const notes = migrateNotes();
-    renderFolderOptions();
-
-    if (notes.length === 0) {
-        const empty = document.createElement("p");
-        empty.textContent = "No notes yet. Tap + to write one.";
-        empty.style.fontSize = "14px";
-        empty.style.color = "#7b8577";
-        grid.appendChild(empty);
-        return;
-    }
-
-    notes.forEach(function (note) {
-        const card = document.createElement("div");
-        card.classList.add("note-card");
-
-        const date = document.createElement("div");
-        date.classList.add("note-date");
-        date.textContent = note.date || "";
-
-        const folderLabel = document.createElement("span");
-        folderLabel.classList.add("note-folder");
-        folderLabel.textContent = note.folder || "General";
-
-        const topic = document.createElement("div");
-        topic.classList.add("note-topic");
-        topic.textContent = note.topic || "Untitled";
-
-        const body = document.createElement("div");
-        body.classList.add("note-body");
-        body.textContent = note.body || "";
-
-        const edit = document.createElement("button");
-        edit.classList.add("note-edit");
-        edit.textContent = "✎";
-        edit.title = "Edit note";
-        edit.addEventListener("click", function (e) {
-            e.stopPropagation();
-            editNote(note.id);
+        DEFAULT_FOLDERS.forEach(function (f) {
+            if (folders.indexOf(f) === -1) folders.push(f);
         });
 
-        const del = document.createElement("button");
-        del.classList.add("note-delete");
-        del.textContent = "×";
-        del.title = "Delete note";
-        del.addEventListener("click", function (e) {
-            e.stopPropagation();
-            const all = getNotes().filter(function (n) { return n.id !== note.id; });
-            setNotes(all);
-            renderNotes();
-        });
-
-        card.appendChild(date);
-        card.appendChild(folderLabel);
-        card.appendChild(topic);
-        card.appendChild(body);
-        card.appendChild(edit);
-        card.appendChild(del);
-        grid.appendChild(card);
-    });
-}
-
-function addNote() {
-    editingNoteIndex = null;
-
-    const form = document.getElementById("noteForm");
-    const title = document.getElementById("noteFormTitle");
-    const topic = document.getElementById("noteTopic");
-    const body = document.getElementById("noteBody");
-
-    if (title) title.textContent = "New note";
-    if (form) form.classList.add("open");
-    if (topic) { topic.value = ""; topic.focus(); }
-    if (body) body.value = "";
-    renderFolderOptions("General");
-}
-
-function editNote(id) {
-    const notes = getNotes();
-    const index = notes.findIndex(function (n) { return n.id === id; });
-    if (index === -1) return;
-
-    const note = notes[index];
-    editingNoteIndex = index;
-
-    const form = document.getElementById("noteForm");
-    const title = document.getElementById("noteFormTitle");
-    const topic = document.getElementById("noteTopic");
-    const body = document.getElementById("noteBody");
-
-    if (title) title.textContent = "Edit note";
-    if (form) form.classList.add("open");
-    if (topic) topic.value = note.topic === "Untitled" ? "" : (note.topic || "");
-    if (body) body.value = note.body || "";
-    renderFolderOptions(note.folder || "General");
-    if (topic) topic.focus();
-}
-
-function closeForm() {
-    const form = document.getElementById("noteForm");
-    if (form) form.classList.remove("open");
-}
-
-function saveNote() {
-    const topicInput = document.getElementById("noteTopic");
-    const bodyInput = document.getElementById("noteBody");
-    const folderInput = document.getElementById("noteFolder");
-    if (!topicInput || !bodyInput) return;
-
-    const topic = topicInput.value.trim();
-    const body = bodyInput.value.trim();
-    const folder = folderInput ? folderInput.value : "General";
-
-    if (!topic && !body) {
-        topicInput.focus();
-        return;
+        return folders;
     }
 
-    const notes = getNotes();
+    function setFolders(folders) {
+        localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
+    }
 
-    if (editingNoteIndex !== null && notes[editingNoteIndex]) {
-        notes[editingNoteIndex].topic = topic || "Untitled";
-        notes[editingNoteIndex].body = body;
-        notes[editingNoteIndex].folder = folder;
-    } else {
-        notes.unshift({
-            id: Date.now(),
-            topic: topic || "Untitled",
-            body: body,
-            folder: folder,
-            date: new Date().toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric"
-            })
+    function migrateNotes() {
+        const notes = getNotes();
+        let changed = false;
+
+        notes.forEach(function (note) {
+            if (!note.id) {
+                note.id = "n" + Date.now() + Math.floor(Math.random() * 1000);
+                changed = true;
+            }
+            if (!note.folder) {
+                note.folder = "General";
+                changed = true;
+            }
+        });
+
+        if (changed) setNotes(notes);
+        return notes;
+    }
+
+    function renderFolderOptions(selected) {
+        const select = document.getElementById("noteFolder");
+        if (!select) return;
+
+        select.innerHTML = "";
+        getFolders().forEach(function (folder) {
+            const option = document.createElement("option");
+            option.value = folder;
+            option.textContent = folder;
+            if (folder === selected) option.selected = true;
+            select.appendChild(option);
         });
     }
 
-    setNotes(notes);
-    editingNoteIndex = null;
-    closeForm();
-    renderNotes();
-}
+    function renderNotes() {
+        const grid = document.getElementById("notesGrid");
+        if (!grid) return;
 
+        const notes = migrateNotes();
+        grid.innerHTML = "";
+
+        if (notes.length === 0) {
+            const empty = document.createElement("p");
+            empty.style.color = "#7b8577";
+            empty.style.fontSize = "14px";
+            empty.textContent = "No notes yet. Tap + to write your first one.";
+            grid.appendChild(empty);
+            return;
+        }
+
+        notes.forEach(function (note) {
+            const card = document.createElement("div");
+            card.className = "note-card";
+
+            const editBtn = document.createElement("button");
+            editBtn.className = "note-edit";
+            editBtn.textContent = "✎";
+            editBtn.title = "Edit note";
+            editBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                editNote(note.id);
+            });
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "note-delete";
+            deleteBtn.textContent = "×";
+            deleteBtn.title = "Delete note";
+            deleteBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                if (confirm("Delete this note?")) {
+                    const all = getNotes().filter(function (n) { return n.id !== note.id; });
+                    setNotes(all);
+                    renderNotes();
+                }
+            });
+
+            const folder = document.createElement("span");
+            folder.className = "note-folder";
+            folder.textContent = note.folder || "General";
+
+            const topic = document.createElement("div");
+            topic.className = "note-topic";
+            topic.textContent = note.topic || "Untitled";
+
+            const body = document.createElement("div");
+            body.className = "note-body";
+            body.textContent = note.body || "";
+
+            card.appendChild(editBtn);
+            card.appendChild(deleteBtn);
+            card.appendChild(folder);
+            card.appendChild(topic);
+            card.appendChild(body);
+
+            card.addEventListener("click", function () {
+                editNote(note.id);
+            });
+
+            grid.appendChild(card);
+        });
+    }
+
+    function addNote() {
+        editingNoteId = null;
+        const form = document.getElementById("noteForm");
+        if (!form) return;
+
+        const topic = document.getElementById("noteTopic");
+        const body = document.getElementById("noteBody");
+        const newFolder = document.getElementById("newFolderName");
+
+        if (topic) topic.value = "";
+        if (body) body.value = "";
+        if (newFolder) newFolder.value = "";
+
+        renderFolderOptions("General");
+        form.classList.add("open");
+        if (topic) topic.focus();
+    }
+
+    function editNote(id) {
+        const note = getNotes().find(function (n) { return n.id === id; });
+        if (!note) return;
+
+        editingNoteId = id;
+        const form = document.getElementById("noteForm");
+        const topic = document.getElementById("noteTopic");
+        const body = document.getElementById("noteBody");
+        const newFolder = document.getElementById("newFolderName");
+
+        if (topic) topic.value = note.topic || "";
+        if (body) body.value = note.body || "";
+        if (newFolder) newFolder.value = "";
+
+        renderFolderOptions(note.folder || "General");
+        if (form) form.classList.add("open");
+        if (topic) topic.focus();
+    }
+
+    function closeForm() {
+        const form = document.getElementById("noteForm");
+        if (form) form.classList.remove("open");
+        editingNoteId = null;
+    }
+
+    function createFolder() {
+        const input = document.getElementById("newFolderName");
+        if (!input) return;
+
+        const name = input.value.trim();
+        if (!name) {
+            alert("Type a folder name first.");
+            return;
+        }
+
+        const folders = getFolders();
+        if (folders.indexOf(name) === -1) {
+            folders.push(name);
+            setFolders(folders);
+        }
+
+        input.value = "";
+        renderFolderOptions(name);
+    }
+
+    function saveNote() {
+        const topicInput = document.getElementById("noteTopic");
+        const bodyInput = document.getElementById("noteBody");
+        const folderInput = document.getElementById("noteFolder");
+
+        const topic = topicInput ? topicInput.value.trim() : "";
+        const body = bodyInput ? bodyInput.value.trim() : "";
+        const folder = folderInput ? folderInput.value : "General";
+
+        if (!topic && !body) {
+            alert("Write a topic or some text first.");
+            return;
+        }
+
+        const notes = getNotes();
+
+        if (editingNoteId) {
+            const note = notes.find(function (n) { return n.id === editingNoteId; });
+            if (note) {
+                note.topic = topic;
+                note.body = body;
+                note.folder = folder;
+            }
+        } else {
+            notes.push({
+                id: "n" + Date.now() + Math.floor(Math.random() * 1000),
+                topic: topic,
+                body: body,
+                folder: folder
+            });
+        }
+
+        setNotes(notes);
+        closeForm();
+        renderNotes();
+    }
 
     // ================= RESOURCES =================
-    function getResources() {
-        return readJSON("tuliaResources", []);
+    const RESOURCES_KEY = "tuliaResources";
+
+    function getCustomResources() {
+        try {
+            const raw = localStorage.getItem(RESOURCES_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
     }
 
-    function setResources(resources) {
-        writeJSON("tuliaResources", resources);
+    function setCustomResources(list) {
+        localStorage.setItem(RESOURCES_KEY, JSON.stringify(list));
     }
 
-    function renderResources() {
-        const container = document.getElementById("customResources");
-        if (!container) return;
-        container.innerHTML = "";
+    function renderCustomResources() {
+        const wrap = document.getElementById("customResources");
+        if (!wrap) return;
 
-        getResources().forEach(function (res, index) {
+        wrap.innerHTML = "";
+        getCustomResources().forEach(function (res, index) {
             const link = document.createElement("a");
-            link.classList.add("resource-link");
+            link.className = "resource-link";
             link.href = res.url;
             link.target = "_blank";
             link.rel = "noopener";
-            link.textContent = res.name + (res.desc ? " — " + res.desc : "");
-
-            const del = document.createElement("button");
-            del.textContent = "×";
-            del.style.border = "none";
-            del.style.background = "none";
-            del.style.cursor = "pointer";
-            del.style.color = "#7b8577";
-            del.style.fontSize = "18px";
-            del.style.marginLeft = "10px";
-            del.addEventListener("click", function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                const all = getResources();
-                all.splice(index, 1);
-                setResources(all);
-                renderResources();
-            });
-
-            link.appendChild(del);
-            container.appendChild(link);
+            link.textContent = res.desc ? res.name + " — " + res.desc : res.name;
+            wrap.appendChild(link);
         });
     }
 
     function addResource() {
         const form = document.getElementById("resourceForm");
-        const name = document.getElementById("resourceName");
-        const url = document.getElementById("resourceUrl");
-        const desc = document.getElementById("resourceDesc");
         if (form) form.classList.add("open");
-        if (name) { name.value = ""; name.focus(); }
-        if (url) url.value = "";
-        if (desc) desc.value = "";
     }
 
     function closeResourceForm() {
@@ -1696,77 +1658,41 @@ function saveNote() {
         const nameInput = document.getElementById("resourceName");
         const urlInput = document.getElementById("resourceUrl");
         const descInput = document.getElementById("resourceDesc");
-        if (!nameInput || !urlInput) return;
 
-        const name = nameInput.value.trim();
-        let url = urlInput.value.trim();
+        const name = nameInput ? nameInput.value.trim() : "";
+        let url = urlInput ? urlInput.value.trim() : "";
+        const desc = descInput ? descInput.value.trim() : "";
 
         if (!name || !url) {
-            (!name ? nameInput : urlInput).focus();
+            alert("A site name and a link are needed.");
             return;
         }
 
-        if (!/^https?:\/\//i.test(url)) {
-            url = "https://" + url;
-        }
+        if (!/^https?:\/\//i.test(url)) url = "https://" + url;
 
-        const resources = getResources();
-        resources.push({
-            name: name,
-            url: url,
-            desc: descInput ? descInput.value.trim() : ""
-        });
+        const list = getCustomResources();
+        list.push({ name: name, url: url, desc: desc });
+        setCustomResources(list);
 
-        setResources(resources);
+        if (nameInput) nameInput.value = "";
+        if (urlInput) urlInput.value = "";
+        if (descInput) descInput.value = "";
+
         closeResourceForm();
-        renderResources();
+        renderCustomResources();
     }
-
-    // ================= TOP BUTTONS =================
-    const profileBtn = document.getElementById("profilebutton");
-    const gardenBtn = document.getElementById("gardenbutton");
-    const startBtn = document.getElementById("startSessionButton");
-    const aiBtn = document.getElementById("openAIButton");
-
-    if (profileBtn) profileBtn.addEventListener("click", function () {
-        window.location.href = "profile.html";
-    });
-    if (gardenBtn) gardenBtn.addEventListener("click", function () {
-        window.location.href = "garden.html";
-    });
-    if (startBtn) startBtn.addEventListener("click", function () {
-        window.location.href = "sessions.html";
-    });
-    if (aiBtn) aiBtn.addEventListener("click", function () {
-        alert("Tulia AI is coming soon.");
-    });
 
     // ================= STARTUP =================
-    // Everything runs inside init(), fired once the DOM is ready.
     function init() {
-        const hash = window.location.hash.replace("#", "");
-        if (hash === "calendarCard" || hash === "tasksCard") {
-            showPage("home");
-            const el = document.getElementById(hash);
-            if (el) el.scrollIntoView({ block: "center" });
-        } else if (hash && document.getElementById(hash)) {
-            showPage(hash);
-        }
-
         generateCalendar();
-        renderEvents();
         renderTasks();
         renderNotes();
-        renderResources();
+        renderCustomResources();
+        renderFolderOptions("General");
     }
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
-    } else {
-        init();
-    }
+    document.addEventListener("DOMContentLoaded", init);
+    if (document.readyState !== "loading") init();
 </script>
-
-
 </body>
 </html>
