@@ -820,6 +820,19 @@
     word-wrap: break-word;
 }
 
+        .note-form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border: 1px solid #cfe0c7;
+    border-radius: 10px;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 14px;
+    color: #344334;
+    background: #f9fcf7;
+}
+
 .note-folder {
     display: inline-block;
     font-size: 11px;
@@ -948,30 +961,34 @@
     </div>
 
     <!-- NOTES -->
-    <div class="page-section" id="notes">
-        <div class="notes-header">
-            <h1>Your Notes</h1>
-            <button class="add-note-button" onclick="addNote()">+</button>
-        </div>
-        <div class="note-form" id="noteForm">
-            <input type="text" id="noteTopic" placeholder="Topic (e.g. French vocabulary)">
-            <textarea id="noteBody" placeholder="Write your note here..."></textarea>
-
-            <div class="note-form-buttons">
-                <button class="save-note-button" onclick="saveNote()">Save note</button>
-                <button class="cancel-note-button" onclick="closeForm()">Cancel</button>
-            </div>
-        </div>
-
-        <div class="notes-grid" id="notesGrid"></div>
+  <div class="page-section" id="notes">
+    <div class="notes-header">
+        <h1>Your Notes</h1>
+        <button class="add-note-button" onclick="addNote()">+</button>
     </div>
-<select id="noteFolder">
-    <option value="General">General</option>
-    <option value="French">French</option>
-    <option value="INS">INS</option>
-    <option value="EMS">EMS</option>
-    <option value="Life Skills">Life Skills</option>
-</select>
+
+    <div class="note-form" id="noteForm">
+        <h3 id="noteFormTitle">New note</h3>
+        <input type="text" id="noteTopic" placeholder="Topic (e.g. French vocabulary)">
+        <textarea id="noteBody" placeholder="Write your note here..."></textarea>
+
+        <select id="noteFolder">
+            <option value="General">General</option>
+            <option value="French">French</option>
+            <option value="INS">INS</option>
+            <option value="EMS">EMS</option>
+            <option value="Life Skills">Life Skills</option>
+        </select>
+
+        <div class="note-form-buttons">
+            <button class="save-note-button" onclick="saveNote()">Save note</button>
+            <button class="cancel-note-button" onclick="closeForm()">Cancel</button>
+        </div>
+    </div>
+
+    <div class="notes-grid" id="notesGrid"></div>
+</div>
+
 
     <!-- RESOURCES -->
     <div class="page-section" id="resources">
