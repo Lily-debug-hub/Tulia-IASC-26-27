@@ -834,6 +834,41 @@
     max-height: 90vh;
     overflow-y: auto;
 }
+        .note-body {
+    max-height: 120px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.note-folder {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #e8f0e0;
+    color: #4a5a3f;
+    margin-bottom: 6px;
+}
+
+.folder-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.folder-row input {
+    flex: 1;
+    min-width: 120px;
+}
+
+#noteForm {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
 
     </style>
 </head>
@@ -956,6 +991,11 @@
         <div class="note-form" id="noteForm">
             <input type="text" id="noteTopic" placeholder="Topic (e.g. French vocabulary)">
             <textarea id="noteBody" placeholder="Write your note here..."></textarea>
+<div class="folder-row">
+    <select id="noteFolder"></select>
+    <input type="text" id="newFolderName" placeholder="New folder name">
+    <button type="button" onclick="createFolder()">+ Folder</button>
+</div>
 
             <div class="note-form-buttons">
                 <button class="save-note-button" onclick="saveNote()">Save note</button>
@@ -1375,7 +1415,54 @@ function setNotes(notes) {
     writeJSON("tuliaNotes", notes);
 }
 
+function getFolders() {
+    return readJSON("tuliaFolders", ["General"]);
+}
+
+function setFolders(folders) {
+    writeJSON("tuliaFolders", folders);
+}
+
 let editingNoteIndex = null;
+
+function renderFolderOptions(selected) {
+    const select = document.getElementById("noteFolder");
+    if (!select) return;
+    select.innerHTML = "";
+
+    getFolders().forEach(function (name) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        select.appendChild(opt);
+    });
+
+    if (selected && getFolders().indexOf(selected) === -1) {
+        const opt = document.createElement("option");
+        opt.value = selected;
+        opt.textContent = selected;
+        select.appendChild(opt);
+    }
+
+    select.value = selected || "General";
+}
+
+function createFolder() {
+    const input = document.getElementById("newFolderName");
+    if (!input) return;
+
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+
+    const folders = getFolders();
+    if (folders.indexOf(name) === -1) {
+        folders.push(name);
+        setFolders(folders);
+    }
+
+    input.value = "";
+    renderFolderOptions(name);
+}
 
 /* One-time migration: give old notes an id and a folder */
 function migrateNotes() {
@@ -1401,6 +1488,7 @@ function renderNotes() {
     grid.innerHTML = "";
 
     const notes = migrateNotes();
+    renderFolderOptions();
 
     if (notes.length === 0) {
         const empty = document.createElement("p");
@@ -1468,13 +1556,12 @@ function addNote() {
     const title = document.getElementById("noteFormTitle");
     const topic = document.getElementById("noteTopic");
     const body = document.getElementById("noteBody");
-    const folder = document.getElementById("noteFolder");
 
     if (title) title.textContent = "New note";
     if (form) form.classList.add("open");
     if (topic) { topic.value = ""; topic.focus(); }
     if (body) body.value = "";
-    if (folder) folder.value = "General";
+    renderFolderOptions("General");
 }
 
 function editNote(id) {
@@ -1489,13 +1576,12 @@ function editNote(id) {
     const title = document.getElementById("noteFormTitle");
     const topic = document.getElementById("noteTopic");
     const body = document.getElementById("noteBody");
-    const folder = document.getElementById("noteFolder");
 
     if (title) title.textContent = "Edit note";
     if (form) form.classList.add("open");
     if (topic) topic.value = note.topic === "Untitled" ? "" : (note.topic || "");
     if (body) body.value = note.body || "";
-    if (folder) folder.value = note.folder || "General";
+    renderFolderOptions(note.folder || "General");
     if (topic) topic.focus();
 }
 
@@ -1544,7 +1630,6 @@ function saveNote() {
     closeForm();
     renderNotes();
 }
-
 
 
     // ================= RESOURCES =================
