@@ -638,11 +638,35 @@
 
         .note-card:hover { background: #f7fbf4; }
 
-        .note-card .note-date {
-            font-size: 12px;
-            color: #7b8577;
-            margin-bottom: 4px;
-        }
+       .note-card {
+    position: relative;
+    background: white;
+    border: 2px solid #64a470;
+    border-radius: 14px;
+    padding: 16px;
+    min-height: 150px;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    cursor: pointer;
+    text-align: left;
+}
+.note-edit,
+.note-delete {
+    position: absolute;
+    top: 10px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #7b8577;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.note-edit   { right: 36px; }
+.note-delete { right: 12px; }
+
+.note-edit:hover,
+.note-delete:hover { color: #315b35; }
+
 
         .note-card .note-topic {
             font-size: 17px;
@@ -788,6 +812,29 @@
             .notes-grid { grid-template-columns: 1fr; }
             .AI-features { grid-template-columns: 1fr; }
         }
+
+        .note-body {
+    max-height: 120px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.note-folder {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #e8f0e0;
+    color: #4a5a3f;
+    margin-bottom: 6px;
+}
+
+#noteForm {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
     </style>
 </head>
 
@@ -918,6 +965,13 @@
 
         <div class="notes-grid" id="notesGrid"></div>
     </div>
+<select id="noteFolder">
+    <option value="General">General</option>
+    <option value="French">French</option>
+    <option value="INS">INS</option>
+    <option value="EMS">EMS</option>
+    <option value="Life Skills">Life Skills</option>
+</select>
 
     <!-- RESOURCES -->
     <div class="page-section" id="resources">
@@ -1313,151 +1367,183 @@
     }
 
     // ================= NOTES =================
-    function getNotes() {
-        return readJSON("tuliaNotes", []);
-    }
+function getNotes() {
+    return readJSON("tuliaNotes", []);
+}
 
-    function setNotes(notes) {
-        writeJSON("tuliaNotes", notes);
-    }
+function setNotes(notes) {
+    writeJSON("tuliaNotes", notes);
+}
 
-    let editingNoteIndex = null;
+let editingNoteIndex = null;
 
-    function renderNotes() {
-        const grid = document.getElementById("notesGrid");
-        if (!grid) return;
-        grid.innerHTML = "";
-
-        const notes = getNotes();
-
-        if (notes.length === 0) {
-            const empty = document.createElement("p");
-            empty.textContent = "No notes yet. Tap + to write one.";
-            empty.style.fontSize = "14px";
-            empty.style.color = "#7b8577";
-            grid.appendChild(empty);
-            return;
+/* One-time migration: give old notes an id and a folder */
+function migrateNotes() {
+    const notes = getNotes();
+    let changed = false;
+    notes.forEach(function (note, i) {
+        if (!note.id) {
+            note.id = Date.now() + i;
+            changed = true;
         }
+        if (!note.folder) {
+            note.folder = "General";
+            changed = true;
+        }
+    });
+    if (changed) setNotes(notes);
+    return notes;
+}
 
-        notes.forEach(function (note, index) {
-            const card = document.createElement("div");
-            card.classList.add("note-card");
+function renderNotes() {
+    const grid = document.getElementById("notesGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
 
-            const date = document.createElement("div");
-            date.classList.add("note-date");
-            date.textContent = note.date || "";
+    const notes = migrateNotes();
 
-            const topic = document.createElement("div");
-            topic.classList.add("note-topic");
-            topic.textContent = note.topic || "Untitled";
+    if (notes.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No notes yet. Tap + to write one.";
+        empty.style.fontSize = "14px";
+        empty.style.color = "#7b8577";
+        grid.appendChild(empty);
+        return;
+    }
 
-            const body = document.createElement("div");
-            body.classList.add("note-body");
-            body.textContent = note.body || "";
+    notes.forEach(function (note) {
+        const card = document.createElement("div");
+        card.classList.add("note-card");
 
-            const edit = document.createElement("button");
-            edit.classList.add("note-edit");
-            edit.textContent = "✎";
-            edit.title = "Edit note";
-            edit.addEventListener("click", function (e) {
-                e.stopPropagation();
-                editNote(index);
-            });
+        const date = document.createElement("div");
+        date.classList.add("note-date");
+        date.textContent = note.date || "";
 
-            const del = document.createElement("button");
-            del.classList.add("note-delete");
-            del.textContent = "×";
-            del.title = "Delete note";
-            del.addEventListener("click", function (e) {
-                e.stopPropagation();
-                const all = getNotes();
-                all.splice(index, 1);
-                setNotes(all);
-                renderNotes();
-            });
+        const folderLabel = document.createElement("span");
+        folderLabel.classList.add("note-folder");
+        folderLabel.textContent = note.folder || "General";
 
-            card.appendChild(date);
-            card.appendChild(topic);
-            card.appendChild(body);
-            card.appendChild(edit);
-            card.appendChild(del);
-            grid.appendChild(card);
+        const topic = document.createElement("div");
+        topic.classList.add("note-topic");
+        topic.textContent = note.topic || "Untitled";
+
+        const body = document.createElement("div");
+        body.classList.add("note-body");
+        body.textContent = note.body || "";
+
+        const edit = document.createElement("button");
+        edit.classList.add("note-edit");
+        edit.textContent = "✎";
+        edit.title = "Edit note";
+        edit.addEventListener("click", function (e) {
+            e.stopPropagation();
+            editNote(note.id);
+        });
+
+        const del = document.createElement("button");
+        del.classList.add("note-delete");
+        del.textContent = "×";
+        del.title = "Delete note";
+        del.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const all = getNotes().filter(function (n) { return n.id !== note.id; });
+            setNotes(all);
+            renderNotes();
+        });
+
+        card.appendChild(date);
+        card.appendChild(folderLabel);
+        card.appendChild(topic);
+        card.appendChild(body);
+        card.appendChild(edit);
+        card.appendChild(del);
+        grid.appendChild(card);
+    });
+}
+
+function addNote() {
+    editingNoteIndex = null;
+
+    const form = document.getElementById("noteForm");
+    const title = document.getElementById("noteFormTitle");
+    const topic = document.getElementById("noteTopic");
+    const body = document.getElementById("noteBody");
+    const folder = document.getElementById("noteFolder");
+
+    if (title) title.textContent = "New note";
+    if (form) form.classList.add("open");
+    if (topic) { topic.value = ""; topic.focus(); }
+    if (body) body.value = "";
+    if (folder) folder.value = "General";
+}
+
+function editNote(id) {
+    const notes = getNotes();
+    const index = notes.findIndex(function (n) { return n.id === id; });
+    if (index === -1) return;
+
+    const note = notes[index];
+    editingNoteIndex = index;
+
+    const form = document.getElementById("noteForm");
+    const title = document.getElementById("noteFormTitle");
+    const topic = document.getElementById("noteTopic");
+    const body = document.getElementById("noteBody");
+    const folder = document.getElementById("noteFolder");
+
+    if (title) title.textContent = "Edit note";
+    if (form) form.classList.add("open");
+    if (topic) topic.value = note.topic === "Untitled" ? "" : (note.topic || "");
+    if (body) body.value = note.body || "";
+    if (folder) folder.value = note.folder || "General";
+    if (topic) topic.focus();
+}
+
+function closeForm() {
+    const form = document.getElementById("noteForm");
+    if (form) form.classList.remove("open");
+}
+
+function saveNote() {
+    const topicInput = document.getElementById("noteTopic");
+    const bodyInput = document.getElementById("noteBody");
+    const folderInput = document.getElementById("noteFolder");
+    if (!topicInput || !bodyInput) return;
+
+    const topic = topicInput.value.trim();
+    const body = bodyInput.value.trim();
+    const folder = folderInput ? folderInput.value : "General";
+
+    if (!topic && !body) {
+        topicInput.focus();
+        return;
+    }
+
+    const notes = getNotes();
+
+    if (editingNoteIndex !== null && notes[editingNoteIndex]) {
+        notes[editingNoteIndex].topic = topic || "Untitled";
+        notes[editingNoteIndex].body = body;
+        notes[editingNoteIndex].folder = folder;
+    } else {
+        notes.unshift({
+            id: Date.now(),
+            topic: topic || "Untitled",
+            body: body,
+            folder: folder,
+            date: new Date().toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            })
         });
     }
 
-    function addNote() {
-        editingNoteIndex = null;
-
-        const form = document.getElementById("noteForm");
-        const title = document.getElementById("noteFormTitle");
-        const topic = document.getElementById("noteTopic");
-        const body = document.getElementById("noteBody");
-
-        if (title) title.textContent = "New note";
-        if (form) form.classList.add("open");
-        if (topic) { topic.value = ""; topic.focus(); }
-        if (body) body.value = "";
-    }
-
-    function editNote(index) {
-        const notes = getNotes();
-        const note = notes[index];
-        if (!note) return;
-
-        editingNoteIndex = index;
-
-        const form = document.getElementById("noteForm");
-        const title = document.getElementById("noteFormTitle");
-        const topic = document.getElementById("noteTopic");
-        const body = document.getElementById("noteBody");
-
-        if (title) title.textContent = "Edit note";
-        if (form) form.classList.add("open");
-        if (topic) topic.value = note.topic === "Untitled" ? "" : (note.topic || "");
-        if (body) body.value = note.body || "";
-        if (topic) topic.focus();
-    }
-
-    function closeForm() {
-        const form = document.getElementById("noteForm");
-        if (form) form.classList.remove("open");
-    }
-
-    function saveNote() {
-        const topicInput = document.getElementById("noteTopic");
-        const bodyInput = document.getElementById("noteBody");
-        if (!topicInput || !bodyInput) return;
-
-        const topic = topicInput.value.trim();
-        const body = bodyInput.value.trim();
-
-        if (!topic && !body) {
-            topicInput.focus();
-            return;
-        }
-
-        const notes = getNotes();
-
-        if (editingNoteIndex !== null && notes[editingNoteIndex]) {
-            notes[editingNoteIndex].topic = topic || "Untitled";
-            notes[editingNoteIndex].body = body;
-        } else {
-            notes.unshift({
-                topic: topic || "Untitled",
-                body: body,
-                date: new Date().toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric"
-                })
-            });
-        }
-
-        setNotes(notes);
-        editingNoteIndex = null;
-        closeForm();
-        renderNotes();
-    }
+    setNotes(notes);
+    editingNoteIndex = null;
+    closeForm();
+    renderNotes();
+}
 
 
 
